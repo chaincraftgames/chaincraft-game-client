@@ -1,0 +1,38 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./../theme.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Page: the community look. A light grid on a grey page, Geist Mono at 14px, ink text. Every value is a token in src/theme.css. */
+@layer base {
+  * {
+    border-color: var(--cc-line);
+  }
+  html {
+    color-scheme: light;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-family: var(--cc-font);
+    font-size: var(--cc-fs-body);
+    line-height: 1.5;
+    color: var(--cc-ink);
+    background-color: var(--cc-bg);
+    background-image: linear-gradient(var(--cc-grid) 1px, transparent 1px), linear-gradient(90deg, var(--cc-grid) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-text-size-adjust: 100%;
+  }
+  :focus-visible {
+    outline: 3px solid var(--cc-focus);
+    outline-offset: 2px;
+  }
+  button {
+    font-family: inherit;
+  }
+  ::selection {
+    background: var(--cc-tint);
+    color: var(--cc-ink);
+  }
+}

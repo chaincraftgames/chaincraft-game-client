@@ -1,0 +1,127 @@
+// The client config: ChainCraft stores it with the game version and gives it back to this client unchanged, without reading it. The
+// format and its versions are this client's own. One JSON document:
+//
+//   {
+//     "format": "chaincraft-client-config",
+//     "version": 1,
+//     "layout":     { ...a table layout, docs/CONFIG_FORMAT.md: regions and zones for the Board },
+//     "display":    { ...labels the game's spec gives its inventories, actions and pieces },
+//     "appearance": { "version": 1, "classColors": { "<class>": "#rrggbb" }, ... },
+//     "grids":      { "<inventory id>": { "columns": "<property>", "rows": "<property>", "pieces": [...] } },
+//     "rules":      "plain text: how the game is played, shown by the menu's Rules item"
+//   }
+//
+// Every part is optional and is checked on its own: a part that is not valid is dropped (and noted), never a reason to stop the match.
+// Config is presentation only; it never changes a rule or what a seat may see.
+//
+// GET <config>: 200 is the document; 204 (or no config URL) means none, and the client draws an automatic table. Any other answer,
+// a network failure, a body that is not JSON, or a format this client does not know also means none.
+
+import { parseAppearance, type ClassColors, type CompactZone, type EditsTable } from "./play/appearance";
+import type { GameDisplay } from "./play/generic-table";
+import type { GridDecls } from "./play/grid-decl";
+import { parseLayout, type PlayLayout } from "./play/layout";
+
+export const CONFIG_FORMAT = "chaincraft-client-config";
+export const CONFIG_VERSION = 1;
+/** Bigger than this is refused unread (the contract's size limit is TBD). */
+export const MAX_CONFIG_BYTES = 2_000_000;
+export const CONFIG_TIMEOUT_MS = 8000;
+
+export interface ClientAppearance {
+  classColors: ClassColors;
+  /** The piece property whose value picks the class color (the game's name for it); absent, no piece is colored by class. */
+  classProperty?: string;
+  modeProperty?: string;
+  edits?: EditsTable;
+  compactZones?: CompactZone[];
+}
+
+/** What the table reads from a config: every part present only when it was valid. */
+export interface ClientConfig {
+  layout?: PlayLayout;
+  display?: GameDisplay;
+  appearance?: ClientAppearance;
+  grids?: GridDecls;
+  /** Plain text on how the game is played. The menu's Rules item shows it, and only when it is here. */
+  rules?: string;
+}
+
+/** Most characters of rules text kept (a page of rules, not a book). */
+export const MAX_RULES_CHARS = 20000;
+
+export type ConfigOutcome =
+  | { status: "loaded"; config: ClientConfig; etag?: string; notes: string[] }
+  /** No config applies: the launch gave none, the server said 204, or it could not be used. `reason` is for the report only. */
+  | { status: "none"; reason: "no-url" | "empty" | "unavailable" | "unusable"; notes: string[] };
+
+const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+
+/** Reads a config document that was already parsed from JSON. */
+export function parseConfig(raw: unknown): { config: ClientConfig; notes: string[] } | { problem: string } {
+  if (!isRecord(raw)) return { problem: "The config is not a JSON object." };
+  if (raw.format !== CONFIG_FORMAT) return { problem: "The config is not in a format this client knows." };
+  if (raw.version !== CONFIG_VERSION) return { problem: `The config is version ${String(raw.version).slice(0, 12)}; this client reads version ${CONFIG_VERSION}.` };
+  const config: ClientConfig = {};
+  const notes: string[] = [];
+  if (raw.layout !== undefined) {
+    const layout = parseLayout(raw.layout);
+    if (layout) config.layout = layout;
+    else notes.push("The config's layout is not valid and was left out.");
+  }
+  if (raw.display !== undefined) {
+    if (isRecord(raw.display)) config.display = raw.display as GameDisplay;
+    else notes.push("The config's display is not valid and was left out.");
+  }
+  if (raw.appearance !== undefined) {
+    const parsed = parseAppearance(raw.appearance);
+    if (parsed.ok) {
+      const { ok: _ok, ...appearance } = parsed;
+      void _ok;
+      config.appearance = appearance;
+    } else notes.push(`The config's appearance is not valid and was left out (${parsed.reason}).`);
+  }
+  if (raw.grids !== undefined) {
+    if (isRecord(raw.grids) && Object.values(raw.grids).every((g) => isRecord(g) && typeof g.columns === "string" && typeof g.rows === "string" && Array.isArray(g.pieces))) {
+      config.grids = raw.grids as unknown as GridDecls;
+    } else notes.push("The config's grids are not valid and were left out.");
+  }
+  if (raw.rules !== undefined) {
+    if (typeof raw.rules === "string" && raw.rules.trim() !== "" && raw.rules.length <= MAX_RULES_CHARS) config.rules = raw.rules;
+    else notes.push("The config's rules are not valid text and were left out.");
+  }
+  return { config, notes };
+}
+
+export type FetchLike = (url: string, init?: RequestInit) => Promise<Pick<Response, "status" | "ok" | "headers" | "text">>;
+
+/**
+ * GET <config>: 200 loads, 204 means none. Never throws: whatever goes wrong is "none" with a reason, because the client must work with no config.
+ * The request carries no cookies and no credentials.
+ */
+export async function loadConfig(url: string | undefined, fetchImpl: FetchLike = (u, i) => fetch(u, i)): Promise<ConfigOutcome> {
+  if (!url) return { status: "none", reason: "no-url", notes: [] };
+  const controller = typeof AbortController === "undefined" ? undefined : new AbortController();
+  const timer = controller ? setTimeout(() => controller.abort(), CONFIG_TIMEOUT_MS) : undefined;
+  try {
+    const res = await fetchImpl(url, { method: "GET", credentials: "omit", cache: "no-store", headers: { accept: "application/json" }, signal: controller?.signal });
+    if (res.status === 204) return { status: "none", reason: "empty", notes: [] };
+    if (res.status !== 200) return { status: "none", reason: "unavailable", notes: [`The config answered ${res.status}; an automatic table is used.`] };
+    const text = await res.text();
+    if (text.length > MAX_CONFIG_BYTES) return { status: "none", reason: "unusable", notes: ["The config is too large; an automatic table is used."] };
+    let body: unknown;
+    try {
+      body = JSON.parse(text);
+    } catch {
+      return { status: "none", reason: "unusable", notes: ["The config is not JSON; an automatic table is used."] };
+    }
+    const parsed = parseConfig(body);
+    if ("problem" in parsed) return { status: "none", reason: "unusable", notes: [`${parsed.problem} An automatic table is used.`] };
+    const etag = res.headers.get("etag") ?? undefined;
+    return { status: "loaded", config: parsed.config, ...(etag ? { etag } : {}), notes: parsed.notes };
+  } catch {
+    return { status: "none", reason: "unavailable", notes: ["The config could not be fetched; an automatic table is used."] };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
