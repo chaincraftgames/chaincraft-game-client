@@ -28,14 +28,27 @@ All five parts are optional.
 
 The `rules` part is plain text, a string of at most 20,000 characters; line breaks are kept. The menu shows a **Rules** item only when the config has it. Anything else (not a string, empty, too long) is left out.
 
-A zone in a layout's `regions` (`{ "inventory", "owner", "label", ... }`) may carry `pile`: `"stack"` draws its face-down pieces as one tight pile (the top card with a few barely showing behind it) with the count beside it, `"fan"` spreads them side by side. Without `pile`, a zone that reads as a draw pile (an inventory named deck, draw pile or stock) is a stack and any other face-down zone is as it was. The automatic table (no layout) draws a closed draw pile as a stack too. `pile` only changes how the zone is drawn; what is in it is whatever the game's seat view says.
+A zone in a layout's `regions` (`{ "inventory", "owner", "label", ... }`) may carry `pile`: `"stack"` draws its face-down pieces as one tight pile (the top card with a few barely showing behind it) with the count beside it, `"fan"` spreads them side by side. Without `pile` the zone is drawn as it always was; the client never takes a zone for a draw pile from its name. `pile` only changes how the zone is drawn; what is in it is whatever the game's seat view says.
 
 A layout may name `choicesZone` (a string: the key of one of the player's own zones in the layout). On a desktop-width window that zone's cell holds the player's choices (answers to the server's question, Confirm and Cancel) under its cards. Without it the client uses the player's own zone that other seats see only as card backs, or the readable table's place whose role is "hand". With no such zone, or on a phone-width window, the choices stay in the bar at the bottom. It changes where the choices are drawn, nothing the game sends.
 
-Every zone a layout places is always drawn, even with nothing in it: an empty one is a dashed, card-sized area carrying the zone's name, so it can be seen and dropped on. Only the automatic table leaves out a zone that holds nothing for a player.
+Every zone a layout places is always drawn, even with nothing in it: an empty one is a dashed, card-sized area carrying the zone's name, so it can be seen and dropped on. The automatic table also draws every zone the server sends, empty ones included; the only zone it keeps behind the menu's Details switch is one the server hides from the seat entirely (nothing is sent for it, not even a count) or one the config marks `show: false` (below).
 
 A `tableActions` or `setupActions` entry may carry `confirmLabel`, the words on its confirm button ("Play it"); without it the button reads "Confirm <action>".
 
-In `display`, a property of a piece type, of `state.player` or of `state.game` may carry `show`: `true` shows the value on the automatic table, `false` keeps it behind the menu's Details switch. Without it the client decides from the value and its name (`src/lib/play/technical.ts`); a value whose purpose is unclear stays behind Details.
+## What the config says about names and what to show
+
+The client does not guess from a property's or a zone's name what it means. It shows what the server sends to the seat, and the config says everything else. Every entry below is presentation: **the config never overrides what the engine conceals.** A piece the seat cannot read is drawn and spoken as "Hidden card" whatever the config says, and its id and name never reach the page, the labels, Properties or the game report.
+
+| Entry | Where | What it does | Without it |
+| --- | --- | --- | --- |
+| `pieceTitle` | layout, `{ "<piece type>": "<property>" }` | the property whose value names pieces of that type | see `nameProperty` |
+| `nameProperty` | `display.pieceTypes.<type>` | the same, for the automatic table; a layout's table uses it too unless `pieceTitle` names the type | a piece is called by its id |
+| `show: false` | a property under `display.pieceTypes.<type>.properties`, `display.state.player` or `display.state.game` | keeps the value behind the menu's Details switch | the value is shown |
+| `show: false` | `display.inventories.<id>` | keeps the zone behind Details on the automatic table | the zone is a place on the table (empty or not) |
+| `pile` | `display.inventories.<id>` (`"stack"` or `"fan"`) | how the automatic table draws the zone's face-down pieces | backs in a row |
+| `out: true` | a property under `display.state.player` | while the property is true the player is out of the match | no player is out |
+
+A value is shown when it can be written as plain text (text, a number, true or false, written as yes or no). Anything else, and empty text, has no plain-text form and is left out.
 
 `public/examples/` holds three example configs for the test page. The layout part is the `chaincraft-play-layout/1` format; its field-by-field description is still to be written for this client (open item).

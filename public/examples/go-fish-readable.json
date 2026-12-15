@@ -14,14 +14,16 @@
     "visibility": "never",
     "countVisibility": "always",
     "structure": "stack",
-    "scope": "game"
+    "scope": "game",
+    "pile": "stack"
    },
    "drawn": {
     "label": "Drawn card",
     "description": "Holds the card just drawn for a moment so goFish can compare its rank to the asked rank before it joins the hand.",
     "visibility": "never",
     "countVisibility": "never",
-    "scope": "game"
+    "scope": "game",
+    "show": false
    },
    "hand": {
     "label": "Hand",
@@ -89,10 +91,12 @@
      "description": "Rank requested by the most recent ask. Read by goFish to see if the drawn card matches."
     },
     "fishing": {
-     "description": "True after an ask that got no cards, until the actor has drawn (or the turn ends because the draw pile is empty)."
+     "description": "True after an ask that got no cards, until the actor has drawn (or the turn ends because the draw pile is empty).",
+     "show": false
     },
     "endedFor": {
-     "description": "Player id whose turn was last ended. The turn repeat stops when this equals the acting player. Stale values are harmless because they always name the other player."
+     "description": "Player id whose turn was last ended. The turn repeat stops when this equals the acting player. Stale values are harmless because they always name the other player.",
+     "show": false
     }
    },
    "player": {
