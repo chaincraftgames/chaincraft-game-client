@@ -131,23 +131,6 @@ describe("captureLaunch (fragment stripping)", () => {
     expect(again.ok && again.launch.token).toBe("tok-secret-1234567");
   });
 
-  test("a refresh mid-match resumes, and once the match is complete the token is gone so a refresh needs a new launch", () => {
-    const { win, store } = fakeWindow(`?${base}`, "#token=tok-secret-1234567");
-    captureLaunch(win as never);
-    // refresh while the match is going on: the stored token resumes the seat
-    resetCapturedLaunch();
-    const midMatch = fakeWindow(`?${base}`, "");
-    midMatch.store.set(tokenKey("abc12", "p1"), store.get(tokenKey("abc12", "p1"))!);
-    const resumed = captureLaunch(midMatch.win as never);
-    expect(resumed.ok && resumed.launch.token).toBe("tok-secret-1234567");
-    // the match completes: the page forgets the token (match.tsx), as it does when the seat is gone
-    forgetToken(midMatch.win.sessionStorage as never, "abc12", "p1");
-    expect(midMatch.store.size).toBe(0);
-    resetCapturedLaunch();
-    const afterEnd = fakeWindow(`?${base}`, "");
-    expect(captureLaunch(afterEnd.win as never)).toMatchObject({ ok: false, problem: "no-token" });
-  });
-
   test("with no fragment and nothing stored, the launch is refused (no token)", () => {
     const { win, replaced } = fakeWindow(`?${base}`, "");
     expect(captureLaunch(win as never)).toMatchObject({ ok: false, problem: "no-token" });

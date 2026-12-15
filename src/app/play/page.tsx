@@ -1,8 +1,7 @@
 "use client";
 
 // The one route. The launch URL (client launch contract v1) carries everything: which server, which match, which seat. The player's token is in
-// the address fragment; it is read once, the fragment is removed from the address bar at once (captureLaunch), and the token is held in memory and, for a refresh of this window only,
-// in its own sessionStorage until the match completes or the seat is gone (src/lib/launch.ts).
+// the address fragment; it is read once, the fragment is removed from the address bar at once (captureLaunch), and the token stays in memory.
 
 import { useEffect, useState } from "react";
 

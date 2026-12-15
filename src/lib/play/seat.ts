@@ -1,5 +1,5 @@
 // The seat this window plays: the player id and token come from the launch URL (src/lib/launch.ts). Nothing here persists anything
-// (the launch module keeps the token in this window's sessionStorage for refresh recovery until the match completes or the seat is gone, best effort). The token is never part of a URL, a log or a
+// (the launch module keeps the token in sessionStorage for refresh recovery, best effort). The token is never part of a URL, a log or a
 // message shown to the player.
 
 import type { SeatState } from "./transport";

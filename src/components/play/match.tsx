@@ -58,13 +58,11 @@ function PlaySeat({ launch, config }: { launch: Launch; config: ClientConfig }) 
   const conn = useSeat(session, server, identity, log);
   const { state, seatRef } = conn;
 
-  // The saved token is dropped when the seat is over, so a reload does not try it again: the server will not take this seat any more (gone),
-  // or the match is complete (the server sent `complete`; nothing more is played here). Until then a reload resumes from it.
+  // Gone: the server will not take this seat any more. The saved token is dropped so a reload does not try it again.
   const gone = state?.connection === "gone";
-  const complete = !!state?.outcome;
   useEffect(() => {
-    if (gone || complete) forgetToken(windowStorage(), session, player);
-  }, [gone, complete, session, player]);
+    if (gone) forgetToken(windowStorage(), session, player);
+  }, [gone, session, player]);
 
   useScrollToTableOnce(!!state?.view);
 

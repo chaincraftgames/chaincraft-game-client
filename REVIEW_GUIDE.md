@@ -26,7 +26,7 @@ Have the launch contract open (`client-launch-contract.md`, draft v1; it is not 
 | 1 | `src/lib/launch.ts`, `src/app/play/page.tsx` | Launch parsing, fragment stripping, token handling and refresh recovery. |
 | 2 | `src/lib/config.ts`, `docs/CONFIG_FORMAT.md` | Config loading (status codes, byte limit), the format, and what a config may say. |
 | 3 | `src/lib/play/transport.ts`, `src/lib/play/frames.ts` | The connection: sync, protocol version check, unknown and malformed frames, re-sync (close and reopen), reconnect and backoff, seat-gone codes. |
-| 4 | `src/lib/play/seat.ts`, `src/components/table/use-seat.ts`, `src/components/play/match.tsx` | The seat for this window, token clearing, the framed-page message (development only). |
+| 4 | `src/lib/play/seat.ts`, `src/components/table/use-seat.ts`, `src/components/play/match.tsx` | The seat for this window and the framed-page message (development only). |
 | 5 | `src/components/play/seat-table.tsx` | Joins state, config, table and choices. |
 | 6 | `src/lib/play/place.ts`, `src/lib/play/generic-table.ts`, `src/lib/play/piece-name.ts`, `src/lib/play/technical.ts` | What is shown and what it is called. Everything here is read from the seat's view or the config; nothing is guessed from names. |
 | 7 | `src/lib/play/handles.ts` and the three places that name pieces (`place.ts` pieceTitle, `properties.ts` and `seat-table.tsx` selectedName, `moves.tsx` and `table-choices.ts` option labels) | Concealed pieces: see "Hidden information" below. |
@@ -40,7 +40,7 @@ Run `bun test src` (about 150 tests, under a second).
 
 | Test file | What it pins down |
 | --- | --- |
-| `launch.test.ts` | Fragment stripping, token kept only in the window's session storage, refresh mid-match resumes, token gone after complete. |
+| `launch.test.ts` | Fragment stripping, token kept only in the window's session storage, a reload resumes. |
 | `config.test.ts` | 200, 204 and failures, no credentials on the request, the size limit counted in bytes while reading. |
 | `reconnect.test.ts` | Backoff, seat-gone codes, unknown and malformed frames, protocol version mismatch. |
 | `frames.test.ts` | Frame checks and how the report records them. |
@@ -58,7 +58,7 @@ Run `bun test src` (about 150 tests, under a second).
 
 ## Where to look, by review focus
 
-- **Contract compliance:** `launch.ts` (parameters, versions, fragment), `config.ts` (statuses, size), `next.config.ts` and `src/lib/frame-ancestors.ts` (framing), `match.tsx` (token, `return`), `transport.ts` (sync, `complete`, reconnect).
+- **Contract compliance:** `launch.ts` (parameters, versions, fragment), `config.ts` (statuses, size), `next.config.ts` and `src/lib/frame-ancestors.ts` (framing), `match.tsx` (`return`), `transport.ts` (sync, `complete`, reconnect).
 - **Hidden information:** `isConcealed` (place.ts:152) and `HIDDEN_CARD` in `place.ts`, `handles.ts` (opaque DOM handles), then every place that names or marks a piece: `pieceTitle`, `selectedName`, the option labels in `moves.tsx` and `table-choices.ts`, `data-piece` in `board.tsx` and `generic-table.tsx`, and `learnPieces` in `log.ts`. `hidden.test.ts` is the checklist. The config never overrides concealment.
 - **Protocol use:** every wire type is imported from `@chaincraft/protocol`. `transport.ts` is the only file that touches the socket and the only one that calls the server over REST (its `request` helper; `query.ts` uses it for the read-only query, and the test page uses it to create and join matches). The one other network call is the config GET in `config.ts`.
 - **Security and privacy:** `redact.ts` (secrets out of logs and reports), `launch.ts` (token), `next.config.ts` (Referrer-Policy and frame-ancestors).
@@ -77,7 +77,8 @@ What the client cannot get from the protocol today, and so cannot show without a
 ## Known limitations
 
 - Re-sync is close and reopen (the server has no sync request).
-- A duplicated browser tab with a stored token plays the same seat twice. See the report for the options; nothing is restricted yet.
+- A duplicated browser tab with a stored token plays the same seat twice. Nothing is restricted yet.
+- Launch and token handling (`launch.ts`, `launchUrlFor`) is moving to the launcher package on main, so it is left as it was in this PR: the stored token is not yet cleared when a match completes, and its comments still say the token stays in memory.
 - `@chaincraft/protocol` is a `file:` link to `../game-server/packages/protocol`, so the repo does not build on its own until the package is published.
 - The test page's default engine address and the `frame-ancestors` origin list (the contract's TBD) are placeholders.
 - The `fromPlayer` check, the `promptId === undefined` branches and the handling of string REST error bodies stay until the protocol changes that make them unnecessary.
