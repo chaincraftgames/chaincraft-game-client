@@ -29,7 +29,7 @@ Have the launch contract open (`client-launch-contract.md`, draft v1; it is not 
 | 4 | `src/lib/play/seat.ts`, `src/components/table/use-seat.ts`, `src/components/play/match.tsx` | The seat for this window, token clearing, the framed-page message (development only). |
 | 5 | `src/components/play/seat-table.tsx` | Joins state, config, table and choices. |
 | 6 | `src/lib/play/place.ts`, `src/lib/play/generic-table.ts`, `src/lib/play/piece-name.ts`, `src/lib/play/technical.ts` | What is shown and what it is called. Everything here is read from the seat's view or the config; nothing is guessed from names. |
-| 7 | `src/lib/play/handles.ts` and the three places that name pieces (`place.ts` pieceTitle, `properties.ts` selectedName, `moves.tsx` optionLabels) | Concealed pieces: see "Hidden information" below. |
+| 7 | `src/lib/play/handles.ts` and the three places that name pieces (`place.ts` pieceTitle, `properties.ts` and `seat-table.tsx` selectedName, `moves.tsx` and `table-choices.ts` option labels) | Concealed pieces: see "Hidden information" below. |
 | 8 | `src/lib/play/prompt.ts`, `src/components/table/moves.tsx` | The server's prompt turned into choices, and the answer sent back. |
 | 9 | `src/lib/play/layout.ts` | The layout format and its validation. |
 | 10 | `src/theme.css`, `THEME.md` | The only place for color, type and spacing. |
@@ -59,7 +59,7 @@ Run `bun test src` (about 150 tests, under a second).
 ## Where to look, by review focus
 
 - **Contract compliance:** `launch.ts` (parameters, versions, fragment), `config.ts` (statuses, size), `next.config.ts` and `src/lib/frame-ancestors.ts` (framing), `match.tsx` (token, `return`), `transport.ts` (sync, `complete`, reconnect).
-- **Hidden information:** `isConcealed` and `HIDDEN_CARD` in `place.ts`, `handles.ts` (opaque DOM handles), then every place that names or marks a piece: `pieceTitle`, `selectedName`, `optionLabels` in `moves.tsx`, `data-piece` in `board.tsx` and `generic-table.tsx`, and `learnPieces` in `log.ts`. `hidden.test.ts` is the checklist. The config never overrides concealment.
+- **Hidden information:** `isConcealed` (place.ts:152) and `HIDDEN_CARD` in `place.ts`, `handles.ts` (opaque DOM handles), then every place that names or marks a piece: `pieceTitle`, `selectedName`, the option labels in `moves.tsx` and `table-choices.ts`, `data-piece` in `board.tsx` and `generic-table.tsx`, and `learnPieces` in `log.ts`. `hidden.test.ts` is the checklist. The config never overrides concealment.
 - **Protocol use:** every wire type is imported from `@chaincraft/protocol`. `transport.ts` is the only file that touches the socket and the only one that calls the server over REST (its `request` helper; `query.ts` uses it for the read-only query, and the test page uses it to create and join matches). The one other network call is the config GET in `config.ts`.
 - **Security and privacy:** `redact.ts` (secrets out of logs and reports), `launch.ts` (token), `next.config.ts` (Referrer-Policy and frame-ancestors).
 - **No game knowledge in the client:** `technical.ts`, `piece-name.ts`, `generic-table.ts`. Search the code for property or zone names; there should be none.
