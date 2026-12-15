@@ -179,6 +179,9 @@
    "player": {
     "bookedCards": {
      "description": "Number of cards in this player's books; always 4 times the number of books made."
+    },
+    "eliminated": {
+     "out": true
     }
    }
   }
