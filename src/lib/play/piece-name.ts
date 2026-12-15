@@ -1,29 +1,26 @@
-// Which property names a piece. The client knows no game's property names, so a piece is named by the property the
-// game itself calls its name: an id of "name", or one that ends in "Name" ("cardName", "heroName"), or whose spec
-// label is "Name" or ends in " name". The first such property with a readable text value wins; an exact "name" wins
-// over the others. A layout's pieceTitle map (src/lib/play/place.ts) stays the fallback for a piece with none.
+// Which property names a piece. The client knows no game's property names, so it never guesses one: a piece is named by the
+// property the config says (the layout's `pieceTitle` for its type, or `nameProperty` on the type in the config's display
+// part). With no such entry a piece is called by its id, as the server sent it. A piece the seat cannot read has no name at all
+// (HIDDEN_CARD in place.ts), whatever the config says: the config never overrides what the engine conceals.
 
-type Labels = Record<string, { label?: string }> | undefined;
+import type { PlayLayout } from "@/lib/play/layout";
 
-const ID_NAME = /^name$|[a-z0-9]Name$|[_-]name$/;
-const LABEL_NAME = /^name$|\sname$/;
-
-/** The property of `props` that names the piece, or undefined when none holds a readable text. */
-export function nameKey(props: Record<string, unknown> | undefined, labels?: Labels): string | undefined {
-  if (!props) return undefined;
-  let found: string | undefined;
-  for (const [k, v] of Object.entries(props)) {
-    if (typeof v !== "string" || !v.trim()) continue;
-    if (k === "name") return k;
-    const label = (labels?.[k]?.label ?? "").trim().toLowerCase();
-    if (!found && (ID_NAME.test(k) || LABEL_NAME.test(label))) found = k;
-  }
-  return found;
+/** Where the config can name the property that holds a piece's name. */
+export interface NameSource {
+  layout?: Pick<PlayLayout, "pieceTitle"> | null;
+  display?: { pieceTypes?: Record<string, { nameProperty?: string }> } | null;
 }
 
-/** The text that names the piece, or undefined. */
-export function nameOf(props: Record<string, unknown> | undefined, labels?: Labels): string | undefined {
-  const k = nameKey(props, labels);
-  const v = k === undefined ? undefined : props?.[k];
-  return typeof v === "string" ? v : undefined;
+/** The property the config says names pieces of this type, or undefined (no config, or none for this type). */
+export function nameProperty(typeId: string, source?: NameSource | null): string | undefined {
+  return source?.layout?.pieceTitle?.[typeId] ?? source?.display?.pieceTypes?.[typeId]?.nameProperty;
+}
+
+/** The text that names the piece when the config names a property for its type and the piece holds readable text or a number there. */
+export function nameOf(piece: { typeId: string; properties?: Record<string, unknown> } | undefined | null, source?: NameSource | null): string | undefined {
+  if (!piece) return undefined;
+  const key = nameProperty(piece.typeId, source);
+  const v = key === undefined ? undefined : piece.properties?.[key];
+  if (typeof v === "string") return v.trim() === "" ? undefined : v;
+  return typeof v === "number" ? String(v) : undefined;
 }

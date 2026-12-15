@@ -12,12 +12,6 @@ import type { PlayLayout } from "@/lib/play/layout";
 import type { PartialProjectedInventory, ProjectedInventory, ProjectedState } from "@chaincraft/protocol";
 import { nameOf } from "@/lib/play/piece-name";
 
-/**
- * The reserved player property the compiler injects (runtime
- * src/state/elimination.ts ELIMINATED_PROPERTY). Shown only when true.
- */
-export const ELIMINATED = "eliminated";
-
 export interface PlacedZone {
   key: string;
   label: string;
@@ -196,7 +190,11 @@ export function slotsOf(data: ProjectedInventory): { key: string; id: string | n
   }
 }
 
-export function placeTable(view: ProjectedState, seat: string, layout: PlayLayout): PlacedTable {
+/**
+ * `outProp` is the player property the config marks as "out of the match" (display.state.player.<name>.out); a player whose
+ * value for it is true is drawn as out. Without it no player is, and no property is treated as special.
+ */
+export function placeTable(view: ProjectedState, seat: string, layout: PlayLayout, outProp?: string): PlacedTable {
   const zones = allZones(view, seat);
   const byKey = new Map(zones.map((z) => [z.key, z]));
   const placed = new Set<string>();
@@ -257,12 +255,12 @@ export function placeTable(view: ProjectedState, seat: string, layout: PlayLayou
         }
         const countZone = spec.count ? byKey.get(zoneKey(spec.count.inventory, playerId)) : undefined;
         const n = countZone ? countOf(countZone.data) : undefined;
-        shownProps.add(`${playerId}:${ELIMINATED}`);
+        if (outProp !== undefined) shownProps.add(`${playerId}:${outProp}`);
         return {
           playerId,
           label: labels[playerId],
           self: playerId === seat,
-          eliminated: view.players[playerId]?.properties?.[ELIMINATED] === true,
+          eliminated: outProp !== undefined && view.players[playerId]?.properties?.[outProp] === true,
           ...(spec.count && n !== undefined ? { count: `${n} ${n === 1 ? spec.count.one : spec.count.other}` } : {}),
           ...(placedZone ? { zone: placedZone } : {}),
         };
@@ -318,8 +316,8 @@ export function placeTable(view: ProjectedState, seat: string, layout: PlayLayou
             if ("redacted" in zone.data && !partialOf(zone.data)) placed.add(zone.key);
           }
         }
-        shownProps.add(`${playerId}:${ELIMINATED}`);
-        rows.push({ playerId, self: playerId === seat, items, eliminated: props[ELIMINATED] === true, ...(portrait ? { portrait } : {}) });
+        if (outProp !== undefined) shownProps.add(`${playerId}:${outProp}`);
+        rows.push({ playerId, self: playerId === seat, items, eliminated: outProp !== undefined && props[outProp] === true, ...(portrait ? { portrait } : {}) });
       }
       if (rows.length) {
         regions.push({ kind: "stats", id: region.id, label: region.label, rows, ...(region.attachTo ? { attachTo: region.attachTo } : {}) });
@@ -364,9 +362,9 @@ export function placeTable(view: ProjectedState, seat: string, layout: PlayLayou
   for (const playerId of players) {
     const props = view.players[playerId].properties ?? {};
     const rest = Object.entries(props)
-      .filter(([k]) => k !== ELIMINATED && !shownProps.has(`${playerId}:${k}`))
+      .filter(([k]) => k !== outProp && !shownProps.has(`${playerId}:${k}`))
       .map(([k, v]) => `${k} ${shown(v)}`);
-    if (props[ELIMINATED] === true && !shownProps.has(`${playerId}:${ELIMINATED}`)) rest.push("eliminated");
+    if (outProp !== undefined && props[outProp] === true && !shownProps.has(`${playerId}:${outProp}`)) rest.push("out");
     if (rest.length) otherProperties.push({ owner: playerId, text: rest.join(" · ") });
   }
 
@@ -448,21 +446,18 @@ export function revealedPieces(view: ProjectedState, ownerId: string, count: num
 export const HIDDEN_CARD = "Hidden card";
 
 /**
- * The title for a piece. Names come from the seat view: the piece's own name when it carries one (piece-name.ts), a standard card's name,
- * the layout's pieceTitle property for the piece's type, else the piece id. A piece the seat cannot read (isConcealed, which includes a piece the view omits) is HIDDEN_CARD:
+ * The title for a piece. Names come from the seat view: the value of the property the layout's pieceTitle names for the piece's type
+ * (piece-name.ts), a standard card's name, else the piece id. A piece the seat cannot read (isConcealed, which includes a piece the view omits) is HIDDEN_CARD:
  * nothing of it is named, not even its id.
  */
 export function pieceTitle(view: ProjectedState, pieceId: string, layout: PlayLayout | null): string {
   const piece = view.gamepieces?.[pieceId];
   if (!piece || isConcealed(piece)) return HIDDEN_CARD;
-  const name = nameOf(piece.properties);
+  const name = nameOf(piece, { layout });
   if (name) return name;
   // a piece drawn as a standard card is named the way the face reads ("Jack of clubs").
   const card = resolveStandardCard(piece, layoutCardFaces(layout));
-  if (card) return card.name;
-  const prop = layout?.pieceTitle?.[piece.typeId];
-  const value = prop ? piece.properties?.[prop] : undefined;
-  return typeof value === "string" || typeof value === "number" ? String(value) : pieceId;
+  return card ? card.name : pieceId;
 }
 
 /**

@@ -330,8 +330,13 @@ describe("Properties of the selected piece", () => {
     expect(propertiesOf(undefined, "c1", ctx)).toBeUndefined();
   });
 
-  test("the name and the player-facing values from this seat's own view", () => {
-    const p = propertiesOf(view(), "c1", ctx)!;
+  test("without a name property a piece is called by its id; with one, by that property", () => {
+    expect(propertiesOf(view(), "c1", ctx)!.name).toBe("c1");
+    expect(propertiesOf(view(), "c1", { layout: null, display: { pieceTypes: { card: { nameProperty: "name" } } } })!.name).toBe("Ash");
+  });
+
+  test("the name and the values from this seat's own view", () => {
+    const p = propertiesOf(view(), "c1", { layout: null, display: { pieceTypes: { card: { nameProperty: "name" } } } })!;
     expect(p.name).toBe("Ash");
     expect(p.lines).toContain("Attack 3");
     expect(p.lines).toContain("Cost 2");

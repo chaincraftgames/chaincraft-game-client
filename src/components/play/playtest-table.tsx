@@ -75,11 +75,12 @@ export function PlaytestTable({ match, shown, onShown, onForget }: { match: DevM
   const cfg = config?.status === "loaded" ? config.config : NO_CONFIG;
   const logContext: CopyContext = { revisionId: match.gameId, layout: cfg.layout ? { id: null } : null, serverUrl: match.server };
   const title = cfg.display?.name || plainGameName(match.gameId);
+  const naming = useMemo(() => ({ layout: cfg.layout, display: cfg.display }), [cfg.layout, cfg.display]);
 
   return (
     <section data-dev-match className="flex flex-col gap-3">
       {match.seats.map((s) => (
-        <SeatHost key={`${match.session}:${s.player}`} session={match.session} server={match.server} gameVersion={match.gameId} player={s.player} token={s.token} onConn={onConn} />
+        <SeatHost key={`${match.session}:${s.player}`} session={match.session} server={match.server} gameVersion={match.gameId} player={s.player} token={s.token} naming={naming} onConn={onConn} />
       ))}
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-col">

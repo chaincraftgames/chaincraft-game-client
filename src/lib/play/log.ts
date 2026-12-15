@@ -15,7 +15,8 @@ import { promptLabel } from "@/lib/play/prompt";
 import { redactValue } from "@/lib/play/redact";
 import type { IssuedPrompt, ProjectedState, ServerMessage } from "@chaincraft/protocol";
 import type { TransportEvent } from "@/lib/play/transport";
-import { nameKey, nameOf } from "@/lib/play/piece-name";
+import { nameOf, type NameSource } from "@/lib/play/piece-name";
+import { isConcealed } from "@/lib/play/place";
 
 export const LOG_CAP = 2000;
 
@@ -95,6 +96,8 @@ export interface MatchLog {
   stateSeq?: number;
   lastSent?: { message: string; answer?: number; attempt: number };
   listeners: Set<() => void>;
+  /** where the config names a piece's name property; absent, a piece is known by its id only. */
+  naming?: NameSource;
 }
 
 export function createLog(init: { matchId?: string; seat?: string; gameId?: string } = {}): MatchLog {
@@ -204,29 +207,19 @@ const currentPrompt = (log: MatchLog): PromptRef | null =>
     : null;
 
 /**
- * a piece the seat view gives no name is named by the values it does show this
- * seat (a card with rank 7 and suit spades reads "7 spades"), in the view's own property order, at most three. Nothing is
- * supplied by the client: a piece with no readable value keeps "unknown name (<id>)", exactly as before.
+ * Remembers owners, and names where the config names a property for the piece's type, from this seat's own seat view. A piece the
+ * seat cannot read in this view (omitted, or face-down with nothing readable) is forgotten by name: the report never
+ * carries a name for a piece the seat is not allowed to read.
  */
-export function valuesName(properties: unknown): string | undefined {
-  if (!properties || typeof properties !== "object") return undefined;
-  const named = nameKey(properties as Record<string, unknown>);
-  const parts = Object.entries(properties as Record<string, unknown>)
-    .filter(([k, v]) => k !== named && ((typeof v === "string" && v.trim() !== "") || typeof v === "number"))
-    .slice(0, 3)
-    .map(([, v]) => String(v));
-  return parts.length ? parts.join(" ") : undefined;
-}
-
-/** Remembers names and owners from this seat's own seat view. */
 function learnPieces(log: MatchLog, view: ProjectedState): void {
   const pieces = view?.gamepieces;
   if (!pieces || typeof pieces !== "object") return;
+  for (const id of Object.keys(log.pieces)) if (!pieces[id] || isConcealed(pieces[id])) delete log.pieces[id].name;
   for (const [id, piece] of Object.entries(pieces)) {
-    const name = nameOf(piece?.properties);
+    const name = !piece || isConcealed(piece) ? undefined : nameOf(piece, log.naming);
     log.pieces[id] = {
       ownerId: typeof piece?.ownerId === "string" ? piece.ownerId : log.pieces[id]?.ownerId,
-      name: name ? name : (valuesName(piece?.properties) ?? log.pieces[id]?.name),
+      ...(name ? { name } : {}),
     };
   }
 }

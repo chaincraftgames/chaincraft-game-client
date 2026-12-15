@@ -7,7 +7,7 @@
 
 import { slotsOf } from "@/lib/play/place";
 import type { ProjectedState } from "@chaincraft/protocol";
-import { nameKey } from "@/lib/play/piece-name";
+import { nameProperty, type NameSource } from "@/lib/play/piece-name";
 
 /** The ids in the seat's preferred order: preferred ids still present first, then every other id in its own order. */
 export function orderPieces(ids: readonly string[], pref: readonly string[] | undefined): string[] {
@@ -36,12 +36,13 @@ const readable = (v: unknown): string | number | undefined => (typeof v === "str
  * same on every one of them (sorting by a constant would do nothing). Labels are the caller's (the game's words when it
  * has some, else the property id).
  */
-export function sortOptions(ids: readonly string[], view: ProjectedState, labelOf: (property: string) => string): { key: SortKey; label: string }[] {
+export function sortOptions(ids: readonly string[], view: ProjectedState, labelOf: (property: string) => string, naming?: NameSource | null): { key: SortKey; label: string }[] {
   const props = new Map<string, Set<string>>();
   for (const id of ids) {
+    const typeId = view.gamepieces?.[id]?.typeId;
     for (const [k, v] of Object.entries(view.gamepieces?.[id]?.properties ?? {})) {
       const r = readable(v);
-      if (k === nameKey(view.gamepieces?.[id]?.properties) || r === undefined) continue;
+      if ((typeId !== undefined && k === nameProperty(typeId, naming)) || r === undefined) continue;
       (props.get(k) ?? props.set(k, new Set()).get(k)!).add(String(r));
     }
   }

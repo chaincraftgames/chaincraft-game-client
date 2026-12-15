@@ -12,7 +12,7 @@
 
 import { isConcealed, pieceLines, pieceName, type GameDisplay } from "@/lib/play/generic-table";
 import type { InventoryData, IssuedPrompt, ProjectedGamepiece, ProjectedState } from "@chaincraft/protocol";
-import { nameKey } from "@/lib/play/piece-name";
+import { nameProperty } from "@/lib/play/piece-name";
 
 /** a piece of another inventory drawn on a declared grid's cell (the game says where it is by two numbers). */
 export interface DrawnPiece {
@@ -113,12 +113,12 @@ function isCoordinate(pieces: Readable[], k: string, axis: "row" | "col"): boole
 /**
  * Which property values go in a cell: every plain value the seat can read, except a position (a row or column number)
  * and a true/false flag (those stay in the cell's accessible name). Values that are the same in every readable piece
- * are left out when others tell the cells apart. A name is shown only for a piece with nothing else to show.
+ * are left out when others tell the cells apart. The property the config names as a piece's name is not repeated; a name is shown only for a piece with nothing else to show.
  */
-export function shownKeys(pieces: Readable[]): Set<string> {
+export function shownKeys(pieces: Readable[], display?: GameDisplay | null): Set<string> {
   const keys = new Set<string>();
   for (const { piece } of pieces) {
-    const named = nameKey(piece.properties);
+    const named = nameProperty(piece.typeId, { display });
     for (const [k, v] of Object.entries(piece.properties ?? {})) if (primitive(v) && typeof v !== "boolean" && k !== named) keys.add(k);
   }
   const plain = new Set<string>();
@@ -146,7 +146,7 @@ export function buildGrid(data: GridData, view: ProjectedState, display?: GameDi
   const readable = parsed
     .filter((c) => c.id !== null && !isConcealed(view.gamepieces?.[c.id]))
     .map((c) => ({ piece: view.gamepieces[c.id as string], row: c.row, col: c.col, ri: rows.indexOf(c.row), ci: cols.indexOf(c.col) }));
-  const tell = shownKeys(readable);
+  const tell = shownKeys(readable, display);
 
   const byPos = new Map(parsed.map((c) => [`${c.row}:${c.col}`, c]));
   const cells = rows.map((r, ri) =>

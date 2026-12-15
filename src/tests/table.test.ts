@@ -128,8 +128,10 @@ describe("the pile option", () => {
     expect(fan).not.toContain("data-stack");
     expect(fan.match(/aria-hidden="true"/g)?.length).toBe(9);
   });
-  test("with no choice, a zone that reads as a draw pile is a stack", () => {
-    expect(draw({})).toContain('data-stack="9"');
+  test("with no choice, a zone is never taken for a draw pile by its name (it stays a row of backs)", () => {
+    const plain = draw({});
+    expect(plain).not.toContain("data-stack");
+    expect(plain.match(/aria-hidden="true"/g)?.length).toBe(9);
   });
 });
 

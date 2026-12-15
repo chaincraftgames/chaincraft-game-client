@@ -16,6 +16,7 @@ import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { humanize } from "@/lib/play/generic-table";
+import type { NameSource } from "@/lib/play/piece-name";
 import { isOwnHand, moveTo, orderPieces, sortIds, sortOptions } from "@/lib/play/hand-order";
 import { startHoldDrag, type HoldDragOptions } from "@/lib/play/touch-reorder";
 import type { ProjectedState } from "@chaincraft/protocol";
@@ -75,6 +76,8 @@ export function useHandRow(opts: {
   ids: readonly string[];
   view: ProjectedState;
   titleOf: (id: string) => string;
+  /** where the config names a piece's name property, so the sort menu does not offer it twice. */
+  naming?: NameSource | null;
   enabled?: boolean;
   /** on a declared grid, what lifting a card and releasing it outside the hand mean (see touch-reorder.ts). Absent: the hand drag is exactly as it was. */
   gridDrag?: (id: string) => Pick<HoldDragOptions, "lift" | "end"> | undefined;
@@ -84,7 +87,7 @@ export function useHandRow(opts: {
   const on = !!store && opts.enabled !== false && ownerId !== undefined && ownerId === store.seat && ids.length > 0 && isOwnHand(view, ownerId, inventory);
   if (!on || !store || ownerId === undefined) return { active: false, ids: [...ids], bar: null, dragProps: () => undefined };
   const ordered = orderPieces(ids, store.orders[keyOf(ownerId, inventory)]);
-  const options = sortOptions(ordered, view, humanize);
+  const options = sortOptions(ordered, view, humanize, opts.naming);
   const write = (next: string[]) => store.set(ownerId, inventory, next);
   const bar =
     ordered.length < 2 ? null : (

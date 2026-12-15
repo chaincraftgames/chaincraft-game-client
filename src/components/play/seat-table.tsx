@@ -18,6 +18,7 @@ import { HandArrangeProvider } from "@/components/table/hand-arrange";
 import { MovesPanel } from "@/components/table/moves";
 import { PropertiesPanel } from "@/components/table/properties";
 import { ReadableTable } from "@/components/table/generic-table";
+import { outProperty } from "@/lib/play/generic-table";
 import { SeatErrors } from "@/components/table/seat-errors";
 import { boardTargets } from "@/components/table/selection-strip";
 import { StripSlotProvider } from "@/components/table/strip-slot";
@@ -183,7 +184,7 @@ export function SeatTable({ session, player, server, token, config, conn, detail
 
   if (state?.connection === "gone") return null;
 
-  const table = view && layout ? placeTable(withTopChanges(view, state?.frames, state?.viewSeq), player, layout) : undefined;
+  const table = view && layout ? placeTable(withTopChanges(view, state?.frames, state?.viewSeq), player, layout, outProperty(display)) : undefined;
   const status = movesStatus({ layoutRegions: undefined, seat: player, holdsPrompt: !!state?.prompt, actors: state?.turn?.actors, winners: state?.outcome?.winnerIds, messages: state?.messages });
   const holdsNow = !!state?.prompt && state.prompt.awaiting === player;
 

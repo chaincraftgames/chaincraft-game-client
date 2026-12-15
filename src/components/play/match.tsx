@@ -50,7 +50,11 @@ function PlaySeat({ launch, config }: { launch: Launch; config: ClientConfig }) 
 
   // The seat this window plays: the launch's player and token. A launch is one seat; nothing here lets the window take another.
   const identity = useMemo<SeatIdentity | undefined>(() => (left ? undefined : { playerId: player, token: launch.token }), [left, player, launch.token]);
-  const log = useMemo(() => logForSeat(session, player, launch.gameVersion), [session, player, launch.gameVersion]);
+  const log = useMemo(() => {
+    const l = logForSeat(session, player, launch.gameVersion);
+    l.naming = { layout: config.layout, display: config.display };
+    return l;
+  }, [session, player, launch.gameVersion, config.layout, config.display]);
   const conn = useSeat(session, server, identity, log);
   const { state, seatRef } = conn;
 

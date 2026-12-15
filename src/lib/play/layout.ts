@@ -39,8 +39,8 @@ export interface LayoutZone {
   groupBy?: string;
   /**
    * how a zone of face-down pieces is drawn: "stack" is one tight pile (the top card with the rest barely showing behind it, and
-   * the count), "fan" is the cards spread side by side. Without it, a zone that reads as a draw pile (the Board's inventories named deck, draw
-   * pile, stock) is a stack and any other face-down zone is as it was. Only how the zone is drawn; what is in it is the seat view's.
+   * the count), "fan" is the cards spread side by side. Without it the zone is drawn as it always was; no zone is taken for a
+   * draw pile because of its name. Only how the zone is drawn; what is in it is the seat view's.
    */
   pile?: "stack" | "fan";
 }

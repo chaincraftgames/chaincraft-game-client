@@ -47,7 +47,6 @@ import type { TableContext } from "./use-table-intent";
 import { useHandRow, type RowDragProps } from "./hand-arrange";
 import { groupPieces } from "@/lib/play/zone-groups";
 import { pieceMark } from "@/lib/play/handles";
-import { isDeckLike } from "@/lib/play/technical";
 
 const CELL = "w-28 min-h-14 border-2 p-2 text-xs";
 // Inside a highlighted zone panel these keep their own click; everything else commits to the zone.
@@ -207,8 +206,8 @@ function BackStack({ n, cell, square }: { n: number; cell: string; square: boole
   );
 }
 
-/** the zone's own choice (pile), else a draw pile is a stack and any other face-down zone stays as drawn. */
-const stacked = (zone: PlacedZone) => (zone.pile ? zone.pile === "stack" : isDeckLike(zone.inventory, zone.label));
+/** the zone's own choice (pile) only: a face-down zone the layout does not call a stack stays as drawn. */
+const stacked = (zone: PlacedZone) => zone.pile === "stack";
 
 /** A piece the seat view hides, drawn face-down: no name, cost, art or id, whatever the engine knows. */
 function HiddenPiece({
@@ -431,6 +430,7 @@ function ZoneCells({ zone, noStrip, backs, ...piece }: PieceProps & { zone: Plac
     ids: listed?.flatMap((s) => (s.id === null ? [] : [s.id])) ?? [],
     view: piece.view,
     titleOf: (id) => pieceTitle(piece.view, id, piece.layout),
+    naming: { layout: piece.layout },
     enabled: !piece.dnd && !piece.strip && zone.cells !== "square" && !!listed && listed.every((s) => s.id !== null),
   });
   // A listed zone with nothing to count (empty, or hidden with no count) stays the quiet text below.

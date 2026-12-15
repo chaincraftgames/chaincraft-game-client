@@ -1,5 +1,5 @@
 
-import { nameOf } from "@/lib/play/piece-name";// the optional standard playing-card face (display only). Pure: from one piece as the seat view holds it and
+// the optional standard playing-card face (display only). Pure: from one piece as the seat view holds it and
 // the layout's declaration for that piece type, either a standard card (rank, suit, its spoken name) or null, which
 // means "draw the piece the plain way, exactly as before".
 //
@@ -77,7 +77,6 @@ export function resolveStandardCard(
   const map = faces[piece.typeId];
   if (!map) return null;
   const props = piece.properties ?? {};
-  if (nameOf(props)) return null;
   const rawRank = props[map.rank];
   const rawSuit = props[map.suit];
   if (typeof rawRank !== "number" && typeof rawRank !== "string") return null;

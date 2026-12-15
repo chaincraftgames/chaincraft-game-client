@@ -73,6 +73,14 @@ export function parseConfig(raw: unknown): { config: ClientConfig; notes: string
     if (isRecord(raw.display)) config.display = raw.display as GameDisplay;
     else notes.push("The config's display is not valid and was left out.");
   }
+  // A piece type's name property named in the display part also names its pieces on a layout's table, unless the layout names one itself.
+  if (config.layout && config.display?.pieceTypes) {
+    const named: Record<string, string> = {};
+    for (const [typeId, spec] of Object.entries(config.display.pieceTypes)) {
+      if (typeof spec?.nameProperty === "string" && spec.nameProperty && config.layout.pieceTitle?.[typeId] === undefined) named[typeId] = spec.nameProperty;
+    }
+    if (Object.keys(named).length > 0) config.layout = { ...config.layout, pieceTitle: { ...named, ...config.layout.pieceTitle } };
+  }
   if (raw.appearance !== undefined) {
     const parsed = parseAppearance(raw.appearance);
     if (parsed.ok) {

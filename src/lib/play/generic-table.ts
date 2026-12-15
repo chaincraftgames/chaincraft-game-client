@@ -1,21 +1,22 @@
 // The readable table for a game that has no layout. Pure: from one seat view, what the spec says about
 // its own presentation (labels and hints; src/app/api/play/display), the server's turn and the prompt's options, it
 // builds places: your hand as a row of cards, other players' hidden hands as backs with a count, piles as stacks with
-// a count, scoring areas (cards every player can see) as labelled places with their contents. Zones with nothing a
-// person can use (the engine's own holding zone, hidden scratch slots) sit behind a details toggle.
+// a count, scoring areas (cards every player can see) as labelled places with their contents. It shows what the server
+// sends to this seat. A zone or a value is kept behind the details toggle only when the config says so (`show: false`), or
+// when the server hides the whole zone from this seat (nothing is sent for it, not even a count).
 //
-// Generic: nothing here knows a game. Whether a zone is a hand or a scoring area is read from the view itself (the
-// same inventory is hidden from other players, or it is not); every label comes from the spec's own text when it has
-// some, else from the id. A piece the seat view does not hold is a back and is never named. Presentation only: what
-// can be played is still the server's list.
+// Generic: nothing here knows a game, and no property or zone name is ever interpreted. Whether a zone is a hand or a
+// scoring area is read from the view itself (the same inventory is hidden from other players, or it is not); every label
+// comes from the spec's own text when it has some, else from the id. A piece the seat view does not hold is a back and is
+// never named. Presentation only: what can be played is still the server's list.
 
-import { ELIMINATED, countOf, isConcealed, partialOf, placeZones, slotsOf, unseenOf, visibleOf, type PlacedZone } from "@/lib/play/place";
+import { countOf, isConcealed, partialOf, placeZones, slotsOf, unseenOf, visibleOf, type PlacedZone } from "@/lib/play/place";
 import { topCardOf, withTopChanges, type SeatFrame } from "@/lib/play/top-card";
 import { buildGrid, type GridModel } from "@/lib/play/grid";
 import { buildDeclaredGrids } from "@/lib/play/declared-grid";
 import type { GridDecls } from "@/lib/play/grid-decl";
-import { nameKey, nameOf } from "@/lib/play/piece-name";
-import { isDeckLike, isTechnicalPieceValue, isTechnicalStateValue } from "@/lib/play/technical";
+import { nameOf, nameProperty } from "@/lib/play/piece-name";
+import { hiddenByConfig, isPlainValue, plainText } from "@/lib/play/technical";
 import type { ProjectedState } from "@chaincraft/protocol";
 
 /** What the spec supplies about presentation (the game's <id>.display.json); every part optional. */
@@ -23,11 +24,19 @@ export interface GameDisplay {
   name?: string | null;
   /** The revision's own metadata.playerCount (read for the too-few-seats line). */
   playerCount?: { min?: number; max?: number } | null;
-  inventories?: Record<string, { label?: string; description?: string; displayHint?: string; visibility?: string }>;
+  /**
+   * `show: false` keeps the zone behind Details on the automatic table; `pile` draws its face-down pieces as one stack or fanned out.
+   * Both are presentation preferences from the config: neither changes what the seat view holds.
+   */
+  inventories?: Record<string, { label?: string; description?: string; displayHint?: string; visibility?: string; show?: boolean; pile?: "stack" | "fan" }>;
   actions?: Record<string, { label?: string; description?: string; inputs?: Record<string, { label?: string }> }>;
-  /** `show`: true shows the value on the table, false keeps it behind Details (technical.ts); absent, the client decides. */
-  pieceTypes?: Record<string, { description?: string; order?: string[]; properties?: Record<string, { label?: string; description?: string; show?: boolean }> }>;
-  state?: { game?: Record<string, { description?: string; show?: boolean }>; player?: Record<string, { description?: string; show?: boolean }> };
+  /**
+   * `nameProperty`: the property whose value is the piece's name; without it a piece is called by its id.
+   * `show: false` keeps a value behind Details (technical.ts); absent, the value is shown.
+   */
+  pieceTypes?: Record<string, { description?: string; order?: string[]; nameProperty?: string; properties?: Record<string, { label?: string; description?: string; show?: boolean }> }>;
+  /** `out: true` on a player property: while its value is true the player is out of the match. */
+  state?: { game?: Record<string, { description?: string; show?: boolean }>; player?: Record<string, { description?: string; show?: boolean; out?: boolean }> };
   /**
    * The viewer's choice, never read from a config: the menu's Details switch. On, the table also shows what is technical
    * (internal zones and values, ids, flags) and a card lists every value it holds.
@@ -66,6 +75,8 @@ export interface Place {
   unlisted?: number;
   /** The spec's one-line description, when it gave one. */
   description?: string;
+  /** The config's say on how the zone's face-down pieces are drawn. */
+  pile?: "stack" | "fan";
   /** Pieces in this zone that the current prompt offers. */
   offered: string[];
   /** a declared grid inventory as rows and columns (absent for any other structure, or cell keys that are not row:col). */
@@ -93,8 +104,10 @@ export interface GenericTable {
   shared: Place[];
   /** Behind the details toggle. */
   internal: Place[];
-  /** Game values ("Asked rank 7"), behind the details toggle. */
+  /** Game values ("Asked rank 7") the seat view holds. */
   gameValues: string[];
+  /** The game values the config keeps behind the details toggle. */
+  gameValuesBehind: string[];
 }
 
 /** "bookedCards" -> "Booked cards"; "draw_pile" -> "Draw pile". */
@@ -107,33 +120,9 @@ export function humanize(id: string): string {
   return t ? t.charAt(0).toUpperCase() + t.slice(1) : id;
 }
 
-const primitive = (v: unknown): v is string | number | boolean => typeof v === "string" || typeof v === "number" || typeof v === "boolean";
-
-/**
- * A nameless piece is called by its values only when two readable values define it (a rank and a suit). With more, the values are
- * stats and states, and joining them reads as noise: the piece keeps its id.
- */
-const DERIVED_NAME_VALUES = 2;
-
-/**
- * The properties a card with no name of its own is called by: the readable values it shows this seat, in the spec's own property
- * order ("5 clubs" for a card with rank 5 and suit clubs), never an id or a flag, and only when there are DERIVED_NAME_VALUES or
- * fewer of them. None for a named card, and none while the Details switch is on (the id is then the name).
- */
-export function derivedNameKeys(piece: { typeId: string; properties?: Record<string, unknown> }, display?: GameDisplay | null): string[] {
-  if (display?.details) return [];
-  const props = piece.properties ?? {};
-  const spec = display?.pieceTypes?.[piece.typeId];
-  if (nameKey(props, spec?.properties)) return [];
-  const order = spec?.order ?? [];
-  const keys = [...order.filter((k) => k in props), ...Object.keys(props).filter((k) => !order.includes(k))];
-  const readable = keys
-    .filter((k) => {
-      const v = props[k];
-      return (typeof v === "string" || typeof v === "number") && !isTechnicalPieceValue(k, v, spec?.properties?.[k]);
-    })
-    .slice(0, DERIVED_NAME_VALUES + 1);
-  return readable.length <= DERIVED_NAME_VALUES ? readable : [];
+/** The property the player is out of the match by: the player property the config marks `out`, if any. */
+export function outProperty(display?: GameDisplay | null): string | undefined {
+  return Object.entries(display?.state?.player ?? {}).find(([, spec]) => spec?.out === true)?.[0];
 }
 
 /** The lines on a card face: each value the seat view holds, in the spec's own property order when it gave one, labelled as the spec labels it. */
@@ -147,24 +136,21 @@ export function pieceLines(
   const props = piece.properties ?? {};
   const spec = display?.pieceTypes?.[piece.typeId];
   const keys = [...(spec?.order ?? []).filter((k) => k in props), ...Object.keys(props).filter((k) => !(spec?.order ?? []).includes(k))];
-  const named = nameKey(props, spec?.properties);
-  // A value the card's name is made of is not said twice.
-  const inName = new Set(derivedNameKeys(piece, display));
+  const named = nameProperty(piece.typeId, { display });
   for (const k of keys) {
     const v = props[k];
-    if (k === named || inName.has(k) || !primitive(v)) continue;
-    if (!display?.details && isTechnicalPieceValue(k, v, spec?.properties?.[k])) continue;
+    if (k === named || !isPlainValue(v)) continue;
+    if (!display?.details && hiddenByConfig(spec?.properties?.[k])) continue;
     // A value already shown as the card's title is not said twice.
     if (title !== undefined && String(v) === title) continue;
-    lines.push(`${spec?.properties?.[k]?.label ?? humanize(k)} ${String(v)}`);
+    lines.push(`${spec?.properties?.[k]?.label ?? humanize(k)} ${plainText(v)}`);
   }
   return lines;
 }
 
 /**
- * What a card is called on a layout-less table: the value of the property the game itself calls its name (piece-name.ts:
- * `name`, `cardName`, or a property the spec labels "Name"), else the values it shows (derivedNameKeys), else its id. The game's
- * data decides; no card name is ever supplied here.
+ * What a card is called on a layout-less table: the value of the property the config names for its type (nameProperty), else its id.
+ * The game's data decides; no card name is ever supplied here, and no property is taken for a name because of what it is called.
  */
 export function pieceName(
   pieceId: string,
@@ -172,10 +158,7 @@ export function pieceName(
   display?: GameDisplay | null
 ): string {
   if (!piece) return pieceId;
-  const named = nameOf(piece.properties, display?.pieceTypes?.[piece.typeId]?.properties);
-  if (named) return named;
-  const derived = derivedNameKeys(piece, display).map((k) => String(piece.properties?.[k]));
-  return derived.length ? derived.join(" ") : pieceId;
+  return nameOf(piece, { display }) ?? pieceId;
 }
 
 export { isConcealed };
@@ -206,9 +189,6 @@ export interface TableInput {
   grids?: GridDecls;
 }
 
-/** Zones the engine keeps for itself: its holding zone for pieces in no inventory. */
-const ENGINE_ZONE = "unassigned";
-
 export function buildGenericTable(input: TableInput): GenericTable {
   const { seat, display } = input;
   const details = !!display?.details;
@@ -222,7 +202,7 @@ export function buildGenericTable(input: TableInput): GenericTable {
   const hiddenFor = new Map<string, boolean>();
   for (const z of zones) if (z.ownerId !== undefined) hiddenFor.set(z.inventory, (hiddenFor.get(z.inventory) ?? false) || "redacted" in z.data);
 
-  const make = (z: PlacedZone, role: PlaceRole): Place => {
+  const placeOf = (z: PlacedZone, role: PlaceRole): Place => {
     const d = z.data;
     const slots = slotsOf(d) ?? [];
     const pieces = slots.filter((s): s is { key: string; id: string } => s.id !== null).map((s) => ({ id: s.id, hidden: isConcealed(view.gamepieces?.[s.id]) }));
@@ -297,6 +277,11 @@ export function buildGenericTable(input: TableInput): GenericTable {
     };
   };
 
+  const make = (z: PlacedZone, role: PlaceRole): Place => {
+    const pile = display?.inventories?.[z.inventory]?.pile;
+    return { ...placeOf(z, role), ...(pile ? { pile } : {}) };
+  };
+
   const internal: Place[] = [];
   const shared: Place[] = [];
   const byOwner = new Map<string, Place[]>();
@@ -307,21 +292,15 @@ export function buildGenericTable(input: TableInput): GenericTable {
       continue;
     }
     const hiddenEntirely = "redacted" in z.data && z.data.redacted === "hidden";
-    const engine = hiddenEntirely || z.inventory === ENGINE_ZONE || z.inventory.endsWith(`:${ENGINE_ZONE}`);
+    // the server sends nothing at all for a zone it hides entirely, so there is nothing to draw: it stays behind Details.
+    const engine = hiddenEntirely;
     made.push({ place: make(z, engine ? "internal" : "pile"), owned: false, engine });
   }
 
-  // A zone a player has no use for stays behind Details: a pile nobody can see into that is not a deck (a staging pile, a
-  // reserve, a token supply), and a zone that holds nothing for any player yet (it appears with its first card).
-  const byInventory = new Map<string, Place[]>();
-  for (const { place } of made) (byInventory.get(place.inventory) ?? byInventory.set(place.inventory, []).get(place.inventory)!).push(place);
+  // A zone stays behind Details only when the config says so (inventories.<id>.show: false). A zone that holds nothing is still
+  // a place: it may be where a piece can be put.
   const putAway = new Set<string>();
-  for (const [inventory, places] of byInventory) {
-    const filled = places.some((p) => p.pieces.length > 0 || (p.count ?? 0) > 0 || p.backs > 0);
-    const closed = places.every((p) => p.closed && p.pieces.every((x) => x.hidden));
-    const deck = isDeckLike(inventory, places[0]?.label);
-    if (!filled || (closed && !deck)) putAway.add(inventory);
-  }
+  for (const { place } of made) if (display?.inventories?.[place.inventory]?.show === false) putAway.add(place.inventory);
   const owners = (id?: string) => (id === undefined ? "" : `${id} `);
   for (const { place: p, owned, engine } of made) {
     // A piece the prompt offers, or a drawn grid, is never put away: its zone stays on the table.
@@ -334,34 +313,35 @@ export function buildGenericTable(input: TableInput): GenericTable {
       (byOwner.get(p.ownerId!) ?? byOwner.set(p.ownerId!, []).get(p.ownerId!)!).push(p);
       continue;
     }
-    // The engine's own zones stay behind Details unless a piece they hold is offered.
+    // A zone the server hides entirely stays behind Details unless a piece it holds is offered.
     if (p.role === "internal" && p.offered.length === 0) internal.push(p);
     else shared.push({ ...p, role: p.role === "internal" ? "pile" : p.role });
   }
 
   const turnOf = new Set(input.actors ?? []);
+  const out = outProperty(display);
   const blocks: PlayerBlock[] = [...players.filter((p) => p !== seat), ...players.filter((p) => p === seat)].map((id) => {
     const props = view.players[id]?.properties ?? {};
-    const siblings = Object.keys(props);
     const values = Object.entries(props)
-      .filter(([k, v]) => k !== ELIMINATED && primitive(v))
-      .filter(([k, v]) => details || !isTechnicalStateValue(k, v, siblings, display?.state?.player?.[k]))
-      .map(([k, v]) => `${humanize(k)} ${String(v)}`);
+      .filter((e): e is [string, string | number | boolean] => e[0] !== out && isPlainValue(e[1]))
+      .filter(([k]) => details || !hiddenByConfig(display?.state?.player?.[k]))
+      .map(([k, v]) => `${humanize(k)} ${plainText(v)}`);
     return {
       id,
       label: id,
       self: id === seat,
       turn: !input.over && (turnOf.has(id) || (id === seat && !!input.holdsPrompt)),
-      eliminated: props[ELIMINATED] === true,
+      eliminated: out !== undefined && props[out] === true,
       values,
       places: byOwner.get(id) ?? [],
     };
   });
 
-  const gameValues = Object.entries(view.gameProperties ?? {})
-    .filter(([, v]) => primitive(v))
-    .map(([k, v]) => `${humanize(k)} ${String(v)}`);
-  return { players: blocks, shared, internal, gameValues };
+  const gameEntries = Object.entries(view.gameProperties ?? {}).filter((e): e is [string, string | number | boolean] => isPlainValue(e[1]));
+  const text = ([k, v]: [string, string | number | boolean]) => `${humanize(k)} ${plainText(v)}`;
+  const gameValues = gameEntries.filter(([k]) => !hiddenByConfig(display?.state?.game?.[k])).map(text);
+  const gameValuesBehind = gameEntries.filter(([k]) => hiddenByConfig(display?.state?.game?.[k])).map(text);
+  return { players: blocks, shared, internal, gameValues, gameValuesBehind };
 }
 
 /** Every piece id the table draws as a card or back, for tests: nothing a seat's view omits is ever named. */

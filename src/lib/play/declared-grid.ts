@@ -15,7 +15,7 @@ import { shownKeys, type Readable } from "@/lib/play/grid";
 import { slotsOf } from "@/lib/play/place";
 import type { GridDecl, GridDecls, GridSize } from "@/lib/play/grid-decl";
 import type { ProjectedState } from "@chaincraft/protocol";
-import { nameKey } from "@/lib/play/piece-name";
+import { nameProperty } from "@/lib/play/piece-name";
 
 export interface DeclaredGrids {
   /** Grid inventory -> the board to draw. */
@@ -68,7 +68,7 @@ export function cellProperties(view: ProjectedState, inventory: string, from: re
       const keys = [...order.filter((k) => k in props), ...Object.keys(props).filter((k) => !order.includes(k))];
       for (const k of keys) {
         const v = props[k];
-        if (seen.has(k) || exclude.includes(k) || k === nameKey(props) || !(num(v) || typeof v === "boolean" || typeof v === "string")) continue;
+        if (seen.has(k) || exclude.includes(k) || k === nameProperty(pc.typeId, { display }) || !(num(v) || typeof v === "boolean" || typeof v === "string")) continue;
         seen.set(k, display?.pieceTypes?.[pc.typeId]?.properties?.[k]?.label ?? humanize(k));
       }
     }
@@ -216,7 +216,7 @@ function one(view: ProjectedState, inventory: string, d: GridDecl, display: Game
   const readable: Readable[] = tiles
     .filter((id) => !isConcealed(view.gamepieces?.[id]))
     .map((id) => ({ piece: { ...view.gamepieces[id], properties: Object.fromEntries(Object.entries(propsOf(view, id)).filter(([k]) => k !== d.columns && k !== d.rows)) } as Readable["piece"], row: at(id).r as number, col: at(id).c as number, ri: rows.indexOf(at(id).r as number), ci: cols.indexOf(at(id).c as number) }));
-  const tell = shownKeys(readable);
+  const tell = shownKeys(readable, display);
   // With other inventories drawn on it, a cell is only the ground they stand on (blank); with none, the place's own pieces are what is drawn.
   const ground = d.pieces.length > 0;
   const cells = rows.map((r, ri) =>

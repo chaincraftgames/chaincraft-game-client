@@ -19,7 +19,6 @@ import type { SeatFrame } from "@/lib/play/top-card";
 import { useSelectionColor } from "@/lib/play/preferences";
 import type { IssuedPrompt, ProjectedState, TurnInfo } from "@chaincraft/protocol";
 import { offeredPieceIds, pieceSummary, type GridCell } from "@/lib/play/grid";
-import { isDeckLike } from "@/lib/play/technical";
 import { FACE_DOWN, FACE_DOWN_SELECTED, SELECTED_PIECE, faceDownSelectionStyle, selectionStyle } from "./table-parts";
 import { PieceActionStrip, type PiecePopup } from "./piece-actions";
 import { StripSlot } from "./strip-slot";
@@ -514,6 +513,7 @@ function CardRow({ place, shared }: { place: Place; shared: Shared }) {
     ids: place.pieces.map((p) => p.id),
     view: shared.view,
     titleOf: (id) => pieceName(id, shared.view.gamepieces?.[id], shared.display),
+    naming: { display: shared.display },
     // on a declared grid a card of this hand can be dragged out onto a lit cell. The drop decides: a lit cell plays it, the hand rearranges, anywhere else cancels.
     gridDrag: gm?.canPick
       ? (id) =>
@@ -561,7 +561,7 @@ function Contents({ place, shared }: { place: Place; shared: Shared }) {
   if (place.partial && place.topRevealed) return <TopOfPile place={place} shared={shared} />;
   // Cards the seat view holds are cards (a hand is yours, books are everyone's); anything else is backs and a count.
   if (place.pieces.length > 0 && place.pieces.every((p) => !p.hidden)) return <CardRow place={place} shared={shared} />;
-  if (place.backs > 0 && place.pieces.length === 0) return <Backs n={place.backs} stack={isDeckLike(place.inventory, place.label)} />;
+  if (place.backs > 0 && place.pieces.length === 0) return <Backs n={place.backs} stack={place.pile === "stack"} />;
   if (place.pieces.length > 0) return <CardRow place={place} shared={shared} />;
   if (countHidden(place)) return <HiddenStack />;
   return <p className="px-1 py-3 text-xs text-cc-muted">{place.count === 0 || place.count === undefined ? "Empty" : `${place.count}`}</p>;
