@@ -25,6 +25,7 @@ import { PieceActionStrip, type PiecePopup } from "./piece-actions";
 import { StripSlot } from "./strip-slot";
 import { choicesPlaceKey } from "@/lib/play/choices-zone";
 import { useHandRow, type RowDragProps } from "./hand-arrange";
+import { pieceIdOf, pieceMark } from "@/lib/play/handles";
 import { PlayingCardFace } from "./playing-card";
 import type { GridMove } from "./use-grid-move";
 import type { PieceDrop } from "./use-piece-drop";
@@ -88,7 +89,7 @@ function Card({ id, hidden, view, display, cardFaces, selected, onSelect, offere
     return (
       <button
         type="button"
-        data-piece={id}
+        {...pieceMark(id, true)}
         aria-pressed={on}
         aria-label="Hidden card"
         {...drag}
@@ -244,13 +245,13 @@ function GridBoard({ place, shared }: { place: Place; shared: Shared }) {
 function dropTargetAt(x: number, y: number): string | undefined {
   const cell = document.elementFromPoint(x, y)?.closest("[data-cell]");
   if (!cell) return undefined;
-  return cell.getAttribute("data-piece") ?? (cell.hasAttribute("data-drop-target") ? cell.getAttribute("data-cell") ?? undefined : undefined);
+  return pieceIdOf(cell) ?? (cell.hasAttribute("data-drop-target") ? cell.getAttribute("data-cell") ?? undefined : undefined);
 }
 
 /** what a release at a point lands on: the pinned drop strip, or a piece (a card). Whether it is lit is decided by the engine's answer, never here. */
 function pieceDropAt(x: number, y: number): { confirm: boolean; piece?: string } {
   const at = document.elementFromPoint(x, y);
-  return { confirm: !!at?.closest("[data-drop-confirm]"), piece: at?.closest("[data-piece]")?.getAttribute("data-piece") ?? undefined };
+  return { confirm: !!at?.closest("[data-drop-confirm]"), piece: pieceIdOf(at) };
 }
 
 /**
@@ -343,7 +344,7 @@ function GridCellView({ cell, shared, color, gm, drag }: { cell: GridCell; share
   if (gm?.lit && !gm.litByKey && cell.pieceId && gm.lit.has(cell.pieceId) && !on) {
     const id = cell.pieceId;
     return (
-      <button type="button" data-cell={cell.key} title={tip} data-piece={id} data-drop-target aria-label={`${name}, move here`} onClick={() => gm.finish(id)} className={cn(base, face, "cursor-pointer", CELL_OFFERED)}>
+      <button type="button" data-cell={cell.key} title={tip} {...pieceMark(id, cell.concealed)} data-drop-target aria-label={`${name}, move here`} onClick={() => gm.finish(id)} className={cn(base, face, "cursor-pointer", CELL_OFFERED)}>
         {cell.text}
       </button>
     );
@@ -360,7 +361,7 @@ function GridCellView({ cell, shared, color, gm, drag }: { cell: GridCell; share
     <button
       type="button"
       data-cell={cell.key} title={tip}
-      data-piece={id}
+      {...pieceMark(id, cell.concealed)}
       data-offered
       aria-pressed={on}
       aria-label={name}
@@ -397,6 +398,8 @@ const OWNER_ACCENT = ["border-b-4 border-b-cc-purple", "border-b-4 border-b-cc-w
 function DeclaredCellView({ cell, shared, color, gm, drag, wide, card, shows }: { cell: GridCell; shared: Shared; color: ReturnType<typeof useSelectionColor>; gm?: GridMove; drag: ReturnType<typeof useCellDrag>; wide?: boolean; card?: boolean; shows?: boolean }) {
   const here = cell.drawn?.[0];
   const ids = [cell.pieceId, ...(cell.drawn ?? []).map((d) => d.id)].filter((x): x is string => !!x);
+  // whether the seat can read the piece with this id: a concealed one is marked by a handle, never its id.
+  const concealedId = (id: string) => (cell.pieceId === id ? cell.concealed : !!cell.drawn?.find((d) => d.id === id)?.concealed);
   const content = here ? here.lines.join(", ") : cell.lines.length > 0 ? cell.lines.join(", ") : cell.concealed ? "face down" : "empty";
   const name = `Row ${cell.row}, column ${cell.col}: ${content}`;
   // a board of a declared size draws wide cells (68 by 56) so a unit's name fits on its lines without making the board taller than a square board; never under 44 px at phone width.
@@ -436,7 +439,7 @@ function DeclaredCellView({ cell, shared, color, gm, drag, wide, card, shows }: 
   const listed = pickId === cell.pieceId ? cell.offered : !!cell.drawn?.some((d) => d.id === pickId && d.offered);
   if (litId && !on) {
     return (
-      <button type="button" data-cell={cell.key} title={tip} {...(litId === cell.key ? {} : { "data-piece": litId })} data-drop-target aria-label={`${name}, move here`} onClick={() => gm!.finish(litId)} className={cn(base, face, accent, "cursor-pointer", CELL_OFFERED)}>
+      <button type="button" data-cell={cell.key} title={tip} {...(litId === cell.key ? {} : pieceMark(litId, concealedId(litId)))} data-drop-target aria-label={`${name}, move here`} onClick={() => gm!.finish(litId)} className={cn(base, face, accent, "cursor-pointer", CELL_OFFERED)}>
         {text}
       </button>
     );
@@ -452,7 +455,7 @@ function DeclaredCellView({ cell, shared, color, gm, drag, wide, card, shows }: 
     <button
       type="button"
       data-cell={cell.key} title={tip}
-      data-piece={pickId}
+      {...pieceMark(pickId, concealedId(pickId))}
       data-offered={listed || undefined}
       aria-pressed={on}
       aria-label={name}

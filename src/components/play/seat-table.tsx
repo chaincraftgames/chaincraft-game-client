@@ -53,7 +53,7 @@ export interface SeatConn {
 
 /** A click on one of these keeps the selection; a click anywhere else clears it. */
 const KEEPS_SELECTION =
-  "[data-piece], [data-pinned-strip], [data-inline-strip], button, a, input, select, textarea, label, summary, [role='button'], [role='menuitem'], [role='option'], [contenteditable='true']";
+  "[data-piece], [data-piece-handle], [data-pinned-strip], [data-inline-strip], button, a, input, select, textarea, label, summary, [role='button'], [role='menuitem'], [role='option'], [contenteditable='true']";
 
 export interface SeatTableProps {
   session: string;

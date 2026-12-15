@@ -5,7 +5,7 @@
 import { resolveStandardCard, type StandardCardFaces } from "./card-face";
 import { pieceLines, pieceName, type GameDisplay } from "./generic-table";
 import type { PlayLayout } from "./layout";
-import { isConcealed, pieceTitle } from "./place";
+import { HIDDEN_CARD, isConcealed, pieceTitle } from "./place";
 import type { ProjectedState } from "@chaincraft/protocol";
 
 export interface NameContext {
@@ -17,9 +17,10 @@ export interface NameContext {
 /** The name a selected piece goes by: the layout's title, else the standard card's name, else the spec's own name, else "Hidden card". */
 export function selectedName(view: ProjectedState, pieceId: string, ctx: NameContext): string {
   const piece = view.gamepieces?.[pieceId];
-  if (!piece) return "Hidden card";
+  // a piece the seat cannot read is never named, with a layout or without one.
+  if (!piece || isConcealed(piece)) return HIDDEN_CARD;
   if (ctx.layout) return pieceTitle(view, pieceId, ctx.layout);
-  return isConcealed(piece) ? "Hidden card" : (resolveStandardCard(piece, ctx.cardFaces)?.name ?? pieceName(pieceId, piece, ctx.display));
+  return resolveStandardCard(piece, ctx.cardFaces)?.name ?? pieceName(pieceId, piece, ctx.display);
 }
 
 export interface PieceProperties {

@@ -247,6 +247,7 @@ export function startHoldDrag(e: PointerLike, opts: HoldDragOptions): (() => voi
     for (const n of [ghost, ...Array.from(ghost.querySelectorAll<HTMLElement>("*"))]) {
       n.removeAttribute("id");
       n.removeAttribute("data-piece");
+      n.removeAttribute("data-piece-handle");
       n.removeAttribute("data-arrange");
     }
     ghost.setAttribute("data-arrange-ghost", "");

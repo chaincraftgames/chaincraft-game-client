@@ -14,6 +14,7 @@ import { classColorFor, type ClassColors, type CompactZone } from "@/lib/play/ap
 import type { PlayLayout } from "@/lib/play/layout";
 import {
   countOf,
+  isConcealed,
   partialOf,
   pieceStatsLine,
   pieceSubtitle,
@@ -45,6 +46,7 @@ import { choicesZoneKey } from "@/lib/play/choices-zone";
 import type { TableContext } from "./use-table-intent";
 import { useHandRow, type RowDragProps } from "./hand-arrange";
 import { groupPieces } from "@/lib/play/zone-groups";
+import { pieceMark } from "@/lib/play/handles";
 import { isDeckLike } from "@/lib/play/technical";
 
 const CELL = "w-28 min-h-14 border-2 p-2 text-xs";
@@ -226,7 +228,8 @@ function HiddenPiece({
   return (
     <button
       type="button"
-      data-piece={id}
+      // the id of a piece this seat cannot read never goes into the page (an id can spell the card): a handle stands for it.
+      {...pieceMark(id, true)}
       aria-pressed={selected}
       aria-label="Hidden card"
       // inside a highlighted zone the click goes on to the zone.
@@ -268,7 +271,8 @@ function PieceButton({
 }: PieceProps & { id: string; top?: boolean; isTarget: boolean; bind?: DragBind; arrange?: RowDragProps }) {
   const selectionColor = useSelectionColor();
   const piece = view.gamepieces?.[id];
-  if (!piece) {
+  // a piece the view omits, or holds with nothing readable on it (face down), is drawn as a back and never named.
+  if (!piece || isConcealed(piece)) {
     return (
       <HiddenPiece
         id={id}

@@ -5,6 +5,7 @@
 // offers for this piece; with nothing offered, a plain-table click says so once and points at Moves. Cancel forgets the
 // selection locally and sends nothing.
 
+import { handleFor } from "@/lib/play/handles";
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -87,7 +88,7 @@ export function PieceActionStrip({ popup }: { popup: PiecePopup }) {
   const { actions } = popup;
   if (actions.length === 0 && !popup.noneText) return null;
   return (
-    <PinnedStrip data-piece-actions={popup.pieceId} role="status">
+    <PinnedStrip data-piece-actions={handleFor(popup.pieceId)} role="status">
       <span className="font-semibold">{popup.name}</span>
       {actions.length === 0 ? (
         <span data-piece-actions-none>· {popup.noneText}</span>

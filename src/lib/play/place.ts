@@ -444,14 +444,17 @@ export function revealedPieces(view: ProjectedState, ownerId: string, count: num
     .slice(0, Math.max(0, count));
 }
 
+/** What a piece this seat cannot read is called, wherever a piece is named. Never its id: an id can spell the piece. */
+export const HIDDEN_CARD = "Hidden card";
+
 /**
- * The title for a piece. Names come from the seat view: the piece's current
- * name when the view carries one (piece-name.ts). The layout's pieceTitle map is
- * only a fallback for pieces without one; failing both, the piece id.
+ * The title for a piece. Names come from the seat view: the piece's own name when it carries one (piece-name.ts), a standard card's name,
+ * the layout's pieceTitle property for the piece's type, else the piece id. A piece the seat cannot read (isConcealed, which includes a piece the view omits) is HIDDEN_CARD:
+ * nothing of it is named, not even its id.
  */
 export function pieceTitle(view: ProjectedState, pieceId: string, layout: PlayLayout | null): string {
   const piece = view.gamepieces?.[pieceId];
-  if (!piece) return pieceId;
+  if (!piece || isConcealed(piece)) return HIDDEN_CARD;
   const name = nameOf(piece.properties);
   if (name) return name;
   // a piece drawn as a standard card is named the way the face reads ("Jack of clubs").

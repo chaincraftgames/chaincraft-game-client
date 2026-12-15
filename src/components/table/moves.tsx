@@ -11,12 +11,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import type { PlayLayout } from "@/lib/play/layout";
-import { isConcealed, pieceLines, pieceName, type GameDisplay } from "@/lib/play/generic-table";
+import { isConcealed, pieceName, type GameDisplay } from "@/lib/play/generic-table";
 import { ownerOf } from "@/lib/play/declared-grid";
 import type { GridDecls } from "@/lib/play/grid-decl";
 import { actionDescription, actionLabel, whatNow } from "@/lib/play/what-now";
 import type { DeclaredGrids } from "@/lib/play/declared-grid";
-import { pieceStatsLine, pieceSubtitle, pieceTitle } from "@/lib/play/place";
+import { HIDDEN_CARD, pieceStatsLine, pieceSubtitle, pieceTitle } from "@/lib/play/place";
 import {
   integerListPlan,
   numberRange,
@@ -104,9 +104,22 @@ function NumberEntry({
  * label in the prompt differs. The value sent is always the option itself.
  */
 export function optionLabels(options: (string | number | boolean)[], view: ProjectedState, layout: PlayLayout | null, display?: GameDisplay | null, pieces = false, grids?: GridDecls): string[] {
+  const hidden = hiddenLabels(options, view, pieces);
   // on the readable table (no layout) a piece choice is its name only, as the card face titles it; its other values are in the Properties panel.
-  if (!layout) return shortPieceLabels(options, view, display, pieces, grids);
-  return layoutLabels(options, view, layout, display, pieces);
+  if (!layout) return shortPieceLabels(options, view, display, hidden, grids);
+  return layoutLabels(options, view, layout, display, hidden);
+}
+
+/**
+ * The label of every option that is a piece this seat cannot read, else null. A piece the view holds but gives nothing to read is hidden
+ * wherever it is offered; a piece the view omits is hidden when the prompt is a piece choice (`pieces`), since only then is the option an id
+ * of a piece rather than some other text. Hidden options are numbered when there are several, and never carry their id.
+ */
+function hiddenLabels(options: (string | number | boolean)[], view: ProjectedState, pieces: boolean): (string | null)[] {
+  const flags = options.map((o) => typeof o === "string" && (view.gamepieces?.[o] ? isConcealed(view.gamepieces[o]) : pieces));
+  const total = flags.filter(Boolean).length;
+  let n = 0;
+  return flags.map((f) => (f ? (total > 1 ? `${HIDDEN_CARD} ${++n}` : HIDDEN_CARD) : null));
 }
 
 /**
@@ -114,13 +127,10 @@ export function optionLabels(options: (string | number | boolean)[], view: Proje
  * distinction, only while the names still collide: first whose piece it is, then where it stands (the two properties the creator declared as a grid's
  * column and row, when there is one), and last the old trailing characters of the id. The value sent is always the option itself.
  */
-function shortPieceLabels(options: (string | number | boolean)[], view: ProjectedState, display: GameDisplay | null | undefined, pieces: boolean, grids?: GridDecls): string[] {
-  const isPiece = options.map((o) => typeof o === "string" && !!view.gamepieces?.[o] && !isConcealed(view.gamepieces[o]));
-  // A card choice the view omits or gives nothing to read is a back, as on the table (a value that is not a card choice is shown as it is).
-  const hidden = options.map((o) => pieces && typeof o === "string" && isConcealed(view.gamepieces?.[o]));
-  const totalHidden = hidden.filter(Boolean).length;
-  let hiddenN = 0;
-  const base = options.map((o, i) => (isPiece[i] ? pieceName(o as string, view.gamepieces[o as string], display) : hidden[i] ? (totalHidden > 1 ? `Hidden card ${++hiddenN}` : "Hidden card") : String(o)));
+function shortPieceLabels(options: (string | number | boolean)[], view: ProjectedState, display: GameDisplay | null | undefined, hidden: (string | null)[], grids?: GridDecls): string[] {
+  const isPiece = options.map((o, i) => hidden[i] === null && typeof o === "string" && !!view.gamepieces?.[o]);
+  // A card choice the seat cannot read is a back, as on the table (a value that is not a card choice is shown as it is).
+  const base = options.map((o, i) => (isPiece[i] ? pieceName(o as string, view.gamepieces[o as string], display) : (hidden[i] ?? String(o))));
   const labels = [...base];
   const colliding = () => new Set(labels.filter((l, i) => isPiece[i] && labels.indexOf(l) !== labels.lastIndexOf(l)));
   const extend = (part: (id: string) => string | undefined) => {
@@ -149,31 +159,20 @@ function shortPieceLabels(options: (string | number | boolean)[], view: Projecte
   return labels.map((l, i) => (isPiece[i] && dup.has(l) ? `${l} (${options[i]})` : l));
 }
 
-function layoutLabels(options: (string | number | boolean)[], view: ProjectedState, layout: PlayLayout | null, display?: GameDisplay | null, pieces = false): string[] {
-  // with no layout, a card choice the seat cannot read (hidden, or face down with nothing visible) is "Hidden card", never its id.
-  if (!layout && pieces && options.some((o) => typeof o === "string" && isConcealed(view.gamepieces?.[o]))) {
-    let n = 0;
-    const hidden = options.map((o) => typeof o === "string" && isConcealed(view.gamepieces?.[o]));
-    const total = hidden.filter(Boolean).length;
-    const rest = layoutLabels(options, view, layout, display, false);
-    return options.map((_, i) => (hidden[i] ? (total > 1 ? `Hidden card ${++n}` : "Hidden card") : rest[i]));
-  }
-  const card = options.map((o) => {
-    if (typeof o !== "string" || !view.gamepieces?.[o]) return null;
+function layoutLabels(options: (string | number | boolean)[], view: ProjectedState, layout: PlayLayout, display: GameDisplay | null | undefined, hidden: (string | null)[]): string[] {
+  const card = options.map((o, i) => {
+    if (hidden[i] !== null || typeof o !== "string" || !view.gamepieces?.[o]) return null;
     const title = pieceTitle(view, o, layout);
     const stats = pieceStatsLine(view, o, layout);
     if (title !== o && stats) return `${title} · ${stats}`;
     // a layout that gives a piece a subtitle (a suit under a rank) names the choice by it too, so two
     // cards that share a title read apart without their ids. Only a value the seat view holds, only when the layout names it.
-    const sub = layout ? pieceSubtitle(view, o, layout) : "";
+    const sub = pieceSubtitle(view, o, layout);
     if (title !== o && sub) return `${title} · ${sub}`;
-    // with no layout stats, the choice reads as the card does on the table: its title and the same lines.
-    const piece = view.gamepieces[o];
-    const named = !layout ? pieceName(o, piece, display) : title;
-    const lines = !layout && display ? pieceLines(piece, display, named) : [];
-    return lines.length ? `${named} · ${lines.join(", ")}` : null;
+    return null;
   });
-  const plain = options.map((o) => {
+  const plain = options.map((o, i) => {
+    if (hidden[i] !== null) return hidden[i]!;
     const named = typeof o === "string" && view.gamepieces?.[o] ? pieceTitle(view, o, layout) : String(o);
     return named === String(o) ? named : `${named} (${o})`;
   });
