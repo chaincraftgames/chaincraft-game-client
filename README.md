@@ -74,6 +74,8 @@ Rules the client keeps:
 
 - The token comes in the URL fragment, is removed from the address bar at once, and is never logged or put in a URL or report. A refresh of the same window resumes from that window's own session storage (best effort; nothing is kept across launches).
 - The game server address comes only from the launch `server` parameter.
+- Who may put the client in an iframe is the `CLIENT_FRAME_ANCESTORS` environment value: origins separated by spaces or commas (for example `https://*.chaincraft.example`), sent as `Content-Security-Policy: frame-ancestors 'self' <origins>`. The contract's exact origin list is still to be set, so nothing set frames only the client's own origin, and a value that is not an origin is dropped with a warning. The client sets no `X-Frame-Options`.
+- The config is read at most `MAX_CONFIG_BYTES` (2 MB, counted in bytes as the body arrives; the contract's own limit is still to be set).
 - With no config (no `config` parameter, a 204, or a bad file) the client still works: it draws an automatic table from what the server sends.
 - `mode=playtest` shows a "Playtest" tag, offers no config screen and never saves. `src/components/play/playtest-seam.tsx` is the one marked place a playtest config screen would go.
 - The client shows what the server sends to its seat and nothing more. It applies no game rules of its own.
