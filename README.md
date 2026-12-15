@@ -6,6 +6,8 @@ The web client that plays one seat of one match. A launcher (ChainCraft's own si
 
 It has no lobby, no game list, no create or join screen. If it is opened without a valid launch URL it says so and stops.
 
+**Reviewing this repo? Start with [REVIEW_GUIDE.md](REVIEW_GUIDE.md)**: what to read, in what order, what to skip, and where to look for each review focus.
+
 Launch contract: **version 1** (`client-launch-contract.md`, draft v1). Any other `v` is refused with a message.
 
 ## Run it
