@@ -24,7 +24,10 @@ import { parseLayout, type PlayLayout } from "./play/layout";
 
 export const CONFIG_FORMAT = "chaincraft-client-config";
 export const CONFIG_VERSION = 1;
-/** Bigger than this is refused unread (the contract's size limit is TBD). */
+/**
+ * The most bytes of config the client reads (the contract's own size limit is still to be set; this is the client's). It is counted
+ * in bytes as they arrive, so a body that is bigger is cut off at the limit and never held whole in memory.
+ */
 export const MAX_CONFIG_BYTES = 2_000_000;
 export const CONFIG_TIMEOUT_MS = 8000;
 
@@ -101,7 +104,43 @@ export function parseConfig(raw: unknown): { config: ClientConfig; notes: string
   return { config, notes };
 }
 
-export type FetchLike = (url: string, init?: RequestInit) => Promise<Pick<Response, "status" | "ok" | "headers" | "text">>;
+export type FetchLike = (url: string, init?: RequestInit) => Promise<Pick<Response, "status" | "ok" | "headers" | "text"> & { body?: ReadableStream<Uint8Array> | null }>;
+
+/**
+ * The body as text, or "too-large" as soon as it passes `max` bytes. A Content-Length over the limit is refused without reading; a
+ * streamed body is counted chunk by chunk and cancelled at the limit; a response that cannot be streamed is read once and then counted in bytes.
+ */
+export async function readLimited(res: Awaited<ReturnType<FetchLike>>, max: number): Promise<string | "too-large"> {
+  const declared = Number(res.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > max) {
+    void res.body?.cancel().catch(() => undefined);
+    return "too-large";
+  }
+  const reader = res.body?.getReader();
+  if (!reader) {
+    const text = await res.text();
+    return new TextEncoder().encode(text).byteLength > max ? "too-large" : text;
+  }
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      void reader.cancel().catch(() => undefined);
+      return "too-large";
+    }
+    chunks.push(value);
+  }
+  const all = new Uint8Array(total);
+  let at = 0;
+  for (const c of chunks) {
+    all.set(c, at);
+    at += c.byteLength;
+  }
+  return new TextDecoder().decode(all);
+}
 
 /**
  * GET <config>: 200 loads, 204 means none. Never throws: whatever goes wrong is "none" with a reason, because the client must work with no config.
@@ -115,8 +154,8 @@ export async function loadConfig(url: string | undefined, fetchImpl: FetchLike =
     const res = await fetchImpl(url, { method: "GET", credentials: "omit", cache: "no-store", headers: { accept: "application/json" }, signal: controller?.signal });
     if (res.status === 204) return { status: "none", reason: "empty", notes: [] };
     if (res.status !== 200) return { status: "none", reason: "unavailable", notes: [`The config answered ${res.status}; an automatic table is used.`] };
-    const text = await res.text();
-    if (text.length > MAX_CONFIG_BYTES) return { status: "none", reason: "unusable", notes: ["The config is too large; an automatic table is used."] };
+    const text = await readLimited(res, MAX_CONFIG_BYTES);
+    if (text === "too-large") return { status: "none", reason: "unusable", notes: ["The config is too large; an automatic table is used."] };
     let body: unknown;
     try {
       body = JSON.parse(text);
