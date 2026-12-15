@@ -7,7 +7,8 @@
 //                #token=<player token>&grant=<config grant>
 //
 // The token and the grant are secrets: they are read from the fragment, held in memory, added to the redaction list (redact.ts)
-// and never put in a URL, a log, a report or an error message.
+// and never put in a URL, a log, a report or an error message. For a refresh of the same window the token is also kept in that window's
+// own sessionStorage, until the match completes or the seat is gone (see "Refresh recovery" below).
 
 import { addSecret } from "./play/redact";
 
@@ -154,7 +155,7 @@ export function stripFragment(win: Pick<Window, "history" | "location"> = window
 // ---------------------------------------------------------------------------
 // After the fragment is removed, a reload of the same window has no token in its address. This tab's own sessionStorage keeps the token for
 // the same session and player so a reload can resume. It is never localStorage (nothing persists across launches), it is cleared when the
-// seat is no longer valid or the player leaves, and a launch that carries a fresh token replaces it. Storage may be missing or blocked
+// seat is no longer valid, the match completes or the player leaves, and a launch that carries a fresh token replaces it. Storage may be missing or blocked
 // (partitioned iframes, privacy modes): then a reload needs a new launch, and nothing else breaks.
 
 export interface TokenStorage {

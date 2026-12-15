@@ -50,7 +50,8 @@ export function layoutUrl(choice: LayoutChoice, origin: string): string | undefi
 
 /**
  * What a seat's page tells the page that embeds it (the test page): only whose turn it is, to the origin the launch's `return` names.
- * Nothing secret and nothing from the game state beyond that.
+ * Nothing secret and nothing from the game state beyond that. The test page is the only reader (the launch contract defines no such
+ * message), and it exists only outside a production build, so the seat page sends this only there (seatMessageOrigin).
  */
 export const SEAT_MESSAGE = "chaincraft-seat";
 export interface SeatMessage {
@@ -61,6 +62,16 @@ export interface SeatMessage {
   turn: boolean;
   /** The match is over. */
   over: boolean;
+}
+
+/** The origin to send the seat message to, or undefined (send nothing): never in production, never unframed, only to the origin `return` names. */
+export function seatMessageOrigin(returnUrl: string | undefined, framed: boolean, nodeEnv: string | undefined): string | undefined {
+  if (nodeEnv === "production" || !framed || !returnUrl) return undefined;
+  try {
+    return new URL(returnUrl).origin;
+  } catch {
+    return undefined;
+  }
 }
 
 export function parseSeatMessage(data: unknown): SeatMessage | undefined {

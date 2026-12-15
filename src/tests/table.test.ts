@@ -4,7 +4,7 @@ import { createElement } from "react";
 
 import { Board } from "@/components/table/board";
 import { MAX_RULES_CHARS, parseConfig } from "@/lib/config";
-import { chooseLayout, familyOf, layoutLine, layoutUrl, parseSeatMessage, playerChoices, SEAT_MESSAGE } from "@/lib/dev-layout";
+import { chooseLayout, familyOf, layoutLine, layoutUrl, parseSeatMessage, playerChoices, seatMessageOrigin, SEAT_MESSAGE } from "@/lib/dev-layout";
 import { readPlayerCount } from "@/lib/dev-games";
 import { parseLayout } from "@/lib/play/layout";
 import { placeTable } from "@/lib/play/place";
@@ -82,6 +82,13 @@ describe("seat messages", () => {
     expect(parseSeatMessage({ type: SEAT_MESSAGE, v: 2, player: "p1", turn: true, over: false })).toBeUndefined();
     expect(parseSeatMessage({ type: "x" })).toBeUndefined();
     expect(parseSeatMessage(null)).toBeUndefined();
+  });
+  test("the seat page sends one only when framed, only outside production, and only to the origin `return` names", () => {
+    expect(seatMessageOrigin("http://localhost:3700/dev", true, "development")).toBe("http://localhost:3700");
+    expect(seatMessageOrigin("http://localhost:3700/dev", true, "production")).toBeUndefined();
+    expect(seatMessageOrigin("http://localhost:3700/dev", false, "development")).toBeUndefined();
+    expect(seatMessageOrigin(undefined, true, "development")).toBeUndefined();
+    expect(seatMessageOrigin("not a url", true, "development")).toBeUndefined();
   });
 });
 

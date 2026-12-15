@@ -20,7 +20,7 @@ import { SeatMenu, SeatPanels, useScrollToTableOnce, type SeatPanel } from "./se
 import { SeatTable } from "./seat-table";
 import { forgetToken, windowStorage, type Launch } from "@/lib/launch";
 import { loadConfig, type ClientConfig, type ConfigOutcome } from "@/lib/config";
-import { SEAT_MESSAGE, type SeatMessage } from "@/lib/dev-layout";
+import { SEAT_MESSAGE, seatMessageOrigin, type SeatMessage } from "@/lib/dev-layout";
 import { logForSeat } from "@/lib/play/log";
 import type { CopyContext } from "@/lib/play/log-lines";
 import type { SeatIdentity } from "@/lib/play/seat";
@@ -58,26 +58,23 @@ function PlaySeat({ launch, config }: { launch: Launch; config: ClientConfig }) 
   const conn = useSeat(session, server, identity, log);
   const { state, seatRef } = conn;
 
-  // Gone: the server will not take this seat any more. The saved token is dropped so a reload does not try it again.
+  // The saved token is dropped when the seat is over, so a reload does not try it again: the server will not take this seat any more (gone),
+  // or the match is complete (the server sent `complete`; nothing more is played here). Until then a reload resumes from it.
   const gone = state?.connection === "gone";
+  const complete = !!state?.outcome;
   useEffect(() => {
-    if (gone) forgetToken(windowStorage(), session, player);
-  }, [gone, session, player]);
+    if (gone || complete) forgetToken(windowStorage(), session, player);
+  }, [gone, complete, session, player]);
 
   useScrollToTableOnce(!!state?.view);
 
-  // When this page is embedded by the page the launch's `return` names, it tells that page, and only that origin, whether
-  // this seat holds an action choice now. Nothing else is sent: no state, no token.
+  // On the test page only (development builds): when this page is embedded by the page the launch's `return` names, it tells that page, and
+  // only that origin, whether this seat holds an action choice now. Nothing else is sent: no state, no token. A production build sends nothing.
   const turnNow = !!state?.prompt && state.prompt.awaiting === player;
   const overNow = !!state?.outcome;
   useEffect(() => {
-    if (typeof window === "undefined" || window.parent === window || !launch.return) return;
-    let origin: string;
-    try {
-      origin = new URL(launch.return).origin;
-    } catch {
-      return;
-    }
+    const origin = seatMessageOrigin(launch.return, typeof window !== "undefined" && window.parent !== window, process.env.NODE_ENV);
+    if (!origin) return;
     const msg: SeatMessage = { type: SEAT_MESSAGE, v: 1, player, turn: turnNow && !overNow, over: overNow };
     window.parent.postMessage(msg, origin);
   }, [turnNow, overNow, player, launch.return]);
