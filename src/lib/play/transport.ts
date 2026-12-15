@@ -18,7 +18,8 @@
 // client's own: seat state, the transport events the play log reads, and the answer helper types.
 // Only `import type` and the protocol's constants are used, so this file still loads under plain Node (type stripping) for tests.
 
-import { MAX_PROMPT_RESPONSES } from "@chaincraft/protocol";
+import { MAX_PROMPT_RESPONSES, PROTOCOL_VERSION } from "@chaincraft/protocol";
+import { checkFrame, checkProtocolVersion, mismatchText } from "@/lib/play/frames";
 import type {
   ClientMessage,
   ErrorPayload,
@@ -260,6 +261,12 @@ export type TransportEvent =
   /** A parsed frame the transport is about to handle. */
   | { type: "frame"; frame: ServerMessage }
   | { type: "bad-frame"; length: number }
+  /** A frame of a type this client reads, not shaped as the protocol says: not used. */
+  | { type: "malformed-frame"; frameType: string; reason: string }
+  /** A frame of a type this client does not know (an additive protocol change): ignored. */
+  | { type: "unknown-frame"; frameType: string }
+  /** A sync whose protocolVersion is not the one this client was built for (or is absent: `server` undefined). */
+  | { type: "protocol-version"; server: unknown; client: number; matches: boolean }
   | { type: "sent"; payload: ClientMessage }
   | { type: "not-sent"; payload: ClientMessage }
   /** An answer this client refused to send: never on the wire. */
@@ -488,6 +495,22 @@ export function openSeat(opts: {
     emit();
   }
 
+  /** Stops for good: no more sends, no reconnect, the socket closed, and `text` says why the match cannot continue. */
+  function stopMatch(text: string) {
+    state.stopped = text;
+    state.prompt = undefined;
+    closedByUser = true;
+    if (quietTimer) clearTimeout(quietTimer);
+    if (reconnectTimer) clearTimeout(reconnectTimer);
+    if (retryTimer) clearTimeout(retryTimer);
+    if (settleTimer) clearTimeout(settleTimer);
+    const socket = ws;
+    ws = undefined;
+    state.connection = "closed";
+    state.settled = false;
+    if (socket && socket.readyState !== WebSocket.CLOSED) socket.close(1000);
+  }
+
   /**
    * ws.ts error frames (game-server 3a8e865). The re-sync
    * here is the only one the server supports: close this socket and
@@ -507,19 +530,8 @@ export function openSeat(opts: {
       case "internal-error": {
         // Effects have no rollback: the session may hold a partly applied
         // state, and a reconnect would only sync it. Stop here for good.
-        state.stopped =
-          "The game server hit an internal error, so this match cannot continue. Nothing more will be sent and it will not reconnect.";
+        stopMatch("The game server hit an internal error, so this match cannot continue. Nothing more will be sent and it will not reconnect.");
         state.errors.push(`${data.code}: ${data.message}`);
-        state.prompt = undefined;
-        closedByUser = true;
-        if (quietTimer) clearTimeout(quietTimer);
-        if (reconnectTimer) clearTimeout(reconnectTimer);
-        if (retryTimer) clearTimeout(retryTimer);
-        const socket = ws;
-        ws = undefined;
-        state.connection = "closed";
-        state.settled = false;
-        if (socket && socket.readyState !== WebSocket.CLOSED) socket.close(1000);
         return;
       }
       case "stale-prompt": {
@@ -561,6 +573,14 @@ export function openSeat(opts: {
         // session-manager.ts:170-181 and 287-298. Before init the keys are
         // absent (JSON.stringify drops undefined), so test with `in`.
         const d = msg.data;
+        const version = checkProtocolVersion(d as unknown as Record<string, unknown>);
+        note({ type: "protocol-version", server: (d as { protocolVersion?: unknown }).protocolVersion, client: PROTOCOL_VERSION, matches: version.kind !== "mismatch" });
+        if (version.kind === "mismatch") {
+          // a different protocol version may mean frames are misread: stop here, as for an internal error.
+          stopMatch(mismatchText(version.server));
+          state.errors.push(mismatchText(version.server));
+          break;
+        }
         if ("gameState" in d && d.gameState) {
           state.view = d.gameState;
           state.viewSeq = typeof d.stateChangeSeq === "number" ? d.stateChangeSeq : undefined;
@@ -681,6 +701,21 @@ export function openSeat(opts: {
       } catch {
         note({ type: "bad-frame", length: String(evt.data).length });
         state.errors.push("The server sent a frame that is not JSON.");
+        emit();
+        return;
+      }
+      const checked = checkFrame(msg);
+      if (checked.kind === "malformed") {
+        // a known frame that is not shaped as the protocol says is reported and not used.
+        note({ type: "malformed-frame", frameType: checked.type, reason: checked.reason });
+        state.errors.push(`The server sent a "${checked.type}" frame that is not shaped as expected (${checked.reason}); it was ignored.`);
+        emit();
+        return;
+      }
+      if (checked.kind === "unknown") {
+        // the protocol grows by adding frame types; one this client does not know is not an error.
+        note({ type: "unknown-frame", frameType: checked.type });
+        state.unsupported.push(`Unsupported message: ${checked.type}`);
         emit();
         return;
       }

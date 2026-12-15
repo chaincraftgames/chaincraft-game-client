@@ -371,13 +371,8 @@ export function recordFrame(log: MatchLog, frame: ServerMessage): void {
       return;
     }
     default:
-      addEntry(log, "received", { frame: String(type) });
-      addEntry(log, "error", {
-        operation: "read frame",
-        prompt: currentPrompt(log),
-        code: "unsupported-frame",
-        message: `Unsupported message: ${String(type)}`,
-      });
+      // a frame type this client does not know is an additive protocol change: noted, ignored, not an error.
+      addEntry(log, "received", { frame: String(type), ignored: true });
   }
 }
 
@@ -410,6 +405,29 @@ export function recordTransport(log: MatchLog, event: TransportEvent): void {
       return;
     case "frame":
       recordFrame(log, event.frame);
+      return;
+    case "malformed-frame":
+      addEntry(log, "received", { frame: event.frameType, malformed: true });
+      addEntry(log, "error", {
+        operation: "read frame",
+        prompt: currentPrompt(log),
+        code: "malformed-frame",
+        message: `The server sent a "${event.frameType}" frame that is not shaped as expected (${event.reason}); it was ignored.`,
+      });
+      return;
+    case "unknown-frame":
+      recordFrame(log, { type: event.frameType } as unknown as ServerMessage);
+      return;
+    case "protocol-version":
+      addEntry(log, "client", { event: "protocol-version", server: event.server === undefined ? "not sent" : event.server, client: event.client, matches: event.matches });
+      if (!event.matches) {
+        addEntry(log, "error", {
+          operation: "read frame",
+          prompt: currentPrompt(log),
+          code: "protocol-version",
+          message: `The server's protocol version (${String(event.server)}) is not the one this client was built for (${event.client}).`,
+        });
+      }
       return;
     case "bad-frame":
       addEntry(log, "error", {

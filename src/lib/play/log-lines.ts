@@ -253,6 +253,8 @@ function receivedLine(d: Obj): string {
     const what = d.result === "update" ? `update ${formatValue(d.seq)}` : `prompt ${promptResult(d)}`;
     return `Answer${answers.length > 1 ? "s" : ""} ${answers.join(", ")} followed by ${what}`;
   }
+  if (d.malformed === true) return `Received ${formatValue(d.frame)}: not shaped as the protocol says, not used`;
+  if (d.ignored === true) return `Received ${formatValue(d.frame)}: a frame type this client does not know, ignored`;
   switch (d.frame) {
     case "sync": {
       const seqs = `update seq ${formatValue(d.stateChangeSeq)}, message seq ${formatValue(d.messageSeq)}`;
@@ -343,6 +345,9 @@ function errorLine(d: Obj): string {
 /** A client-recorded event. Says plainly that the server did not send it. */
 function clientLine(entry: LogEntry): string {
   const d = entry.data;
+  if (d.event === "protocol-version") {
+    return `Protocol version: server ${formatValue(d.server)}, this client ${formatValue(d.client)}${d.matches ? "" : " (different)"}`;
+  }
   if (d.event !== "state-saved") return `Client-recorded (not a server event): ${formatValue(d.event)}`;
   const time = entry.at.slice(11, 19);
   const note = typeof d.note === "string" && d.note ? ` · note: ${d.note}` : "";

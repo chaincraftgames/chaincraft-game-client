@@ -146,3 +146,71 @@ describe("the seat connection", () => {
     expect(FakeSocket.all[0].sent).toHaveLength(0);
   });
 });
+
+describe("frames the client does not expect", () => {
+  const open = () => {
+    const s = FakeSocket.all[0];
+    s.open();
+    return s;
+  };
+  const sync = (extra: Record<string, unknown> = {}) => ({ type: "sync", data: { protocolVersion: 1, messages: [], stateChangeSeq: 0, messageSeq: 0, ...extra } });
+
+  test("a frame type this client does not know is ignored: no error, the match goes on", () => {
+    const s = open();
+    s.frame(sync());
+    s.frame({ type: "something-new", data: { a: 1 } });
+    expect(last.unsupported).toEqual(["Unsupported message: something-new"]);
+    expect(last.errors).toEqual([]);
+    expect(last.connection).toBe("open");
+    s.frame({ type: "turn-start", data: { actors: ["p1"], label: "x", nodeId: "n" } });
+    expect(last.turn).toBeDefined();
+  });
+
+  test("fields this client does not know are ignored", () => {
+    const s = open();
+    s.frame(sync({ futureField: { deep: true } }));
+    expect(last.errors).toEqual([]);
+    expect(last.connection).toBe("open");
+  });
+
+  test("a known frame that is not shaped as the protocol says is reported and not used", () => {
+    const s = open();
+    s.frame(sync());
+    for (const bad of [{ type: "state-change", seq: 1, data: "nope" }, { type: "sync" }, { type: "error", data: {} }, { type: "player-status-update", data: { id: 3 } }, { type: "message", seq: "x", data: {} }, { type: "prompt", data: null }]) {
+      const before = last.errors.length;
+      s.frame(bad);
+      expect(last.errors.length).toBe(before + 1);
+      expect(last.errors.at(-1)).toContain(`"${bad.type}" frame`);
+    }
+    expect(last.frames).toEqual([]);
+    expect(last.connection).toBe("open");
+  });
+
+  test("a frame with no type, or not an object, is reported", () => {
+    const s = open();
+    s.frame({ data: {} });
+    s.frame([1, 2]);
+    expect(last.errors.length).toBe(2);
+  });
+
+  test("a sync with another protocol version stops the match with a clear message and no reconnect", () => {
+    const s = open();
+    s.frame(sync({ protocolVersion: 2 }));
+    expect(last.stopped).toContain("version 2");
+    expect(last.stopped).toContain("version 1");
+    expect(last.connection).toBe("closed");
+    expect(pending().length).toBe(0);
+    expect(FakeSocket.all.length).toBe(1);
+  });
+
+  test("a sync with the same protocol version, or none, carries on", () => {
+    const s = open();
+    s.frame(sync());
+    expect(last.stopped).toBeUndefined();
+    expect(last.connection).toBe("open");
+    const d = sync();
+    delete (d.data as { protocolVersion?: number }).protocolVersion;
+    s.frame(d);
+    expect(last.stopped).toBeUndefined();
+  });
+});
