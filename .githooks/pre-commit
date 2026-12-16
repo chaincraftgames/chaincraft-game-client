@@ -1,0 +1,9 @@
+#!/bin/sh
+# Blocks a commit that breaks the browser-safe rule of @chaincraft/client-launch (no node: or dependency imports in src/).
+# Plain sh, grep and sed: no bun, node or PATH setup needed.
+set -e
+
+if git diff --cached --name-only | grep -q '^packages/client-launch/'; then
+  root=$(git rev-parse --show-toplevel)
+  sh "$root/packages/client-launch/scripts/check-browser-safe.sh" "$root/packages/client-launch/src"
+fi

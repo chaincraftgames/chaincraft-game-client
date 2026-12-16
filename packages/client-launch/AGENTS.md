@@ -1,0 +1,16 @@
+# AGENTS.md
+
+This package implements the ChainCraft client launch contract (`docs/client-launch-contract.md` in the platform repo).
+
+- Never change it to suit the reference client. Contract changes start in the contract doc.
+- Browser-safe: no `node:` imports anywhere in `src/`.
+- No runtime dependencies. Never depend on or re-export `@chaincraft/protocol`.
+- The local platform stand-in lives in `../dev-launcher`, not here.
+
+## Setup
+
+```sh
+bun install
+bun link   # once, so ../dev-launcher can resolve this package
+git config core.hooksPath .githooks   # once per clone: the pre-commit hook runs the browser-safe check
+```
