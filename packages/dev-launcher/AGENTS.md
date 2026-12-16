@@ -1,6 +1,6 @@
 # AGENTS.md
 
-A local stand-in for the ChainCraft platform's side of the client launch contract (`docs/client-launch-contract.md` in the platform repo).
+A local stand-in for the ChainCraft platform's side of the client launch contract (`docs/client-launch-contract.md` at the repo root).
 
 - Build launch URLs only with `buildLaunchUrl` from `@chaincraft/client-launch`. Never duplicate contract code here.
 - Never change it to suit the reference client.

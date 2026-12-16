@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This package implements the ChainCraft client launch contract (`docs/client-launch-contract.md` in the platform repo).
+This package implements the ChainCraft client launch contract (`docs/client-launch-contract.md` at the repo root).
 
 - Never change it to suit the reference client. Contract changes start in the contract doc.
 - Browser-safe: no `node:` imports anywhere in `src/`.
