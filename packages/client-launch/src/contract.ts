@@ -1,4 +1,4 @@
-// Constants and types of the client launch contract (docs/client-launch-contract.md in the platform repo).
+// Constants and types of the client launch contract (docs/client-launch-contract.md).
 
 /** The launch contract versions (`v`) this package supports. */
 export const LAUNCH_CONTRACT_VERSIONS: readonly number[] = [1];

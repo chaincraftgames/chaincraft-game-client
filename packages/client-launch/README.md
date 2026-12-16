@@ -2,7 +2,7 @@
 
 Client side of the ChainCraft client launch contract. Use it to read the launch URL ChainCraft opens your client with, and to load and save the client config.
 
-The contract itself is `client-launch-contract.md` in the platform repo. For wire types (messages, REST), install `@chaincraft/protocol` separately; this package does not re-export it. To run your client locally without the platform, use `@chaincraft/dev-launcher`.
+The contract itself is [client-launch-contract.md](../../docs/client-launch-contract.md). For wire types (messages, REST), install `@chaincraft/protocol` separately; this package does not re-export it. To run your client locally without the platform, use `@chaincraft/dev-launcher`.
 
 ## Install
 
