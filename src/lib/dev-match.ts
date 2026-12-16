@@ -5,6 +5,8 @@
 // storage of its own (a new tab does not inherit the opener's sessionStorage when it is opened without an opener) and with only the one
 // seat its link names. Every token is added to the redaction list (redact.ts) the moment it is read or stored, so no report or log can hold one.
 
+import { buildLaunchUrl } from "@chaincraft/client-launch";
+
 import { addSecret } from "./play/redact";
 
 export interface DevSeat {
@@ -88,10 +90,18 @@ export function clearMatch(storage: DevStorage | undefined): void {
 /**
  * The launch URL for one seat (contract v1): the query holds what is not secret, the fragment holds the token. Always playtest.
  * `returnTo` is the page a framed seat posts its turn to; it is left out for a standalone tab, which has no page to tell.
+ * TODO(chaincraft-seat): `return` should mean only "leave"; the post-back needs its own mechanism (client-launch-package-plan.md, step 10).
  */
 export function launchUrlFor(origin: string, match: DevMatch, seat: DevSeat, opts: { returnTo?: string } = {}): string {
-  const q = new URLSearchParams({ v: "1", mode: "playtest", server: match.server, session: match.session, player: seat.player, gameVersion: match.gameId });
-  if (match.config) q.set("config", match.config);
-  if (opts.returnTo) q.set("return", opts.returnTo);
-  return `${origin}/play?${q.toString()}#token=${encodeURIComponent(seat.token)}`;
+  return buildLaunchUrl(`${origin}/play`, {
+    v: 1,
+    mode: "playtest",
+    server: match.server,
+    session: match.session,
+    player: seat.player,
+    gameVersion: match.gameId,
+    token: seat.token,
+    ...(match.config ? { config: match.config } : {}),
+    ...(opts.returnTo ? { return: opts.returnTo } : {}),
+  });
 }

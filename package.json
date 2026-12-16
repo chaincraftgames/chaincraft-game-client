@@ -4,6 +4,9 @@
   "private": true,
   "description": "Reference web client for ChainCraft games (client launch contract v1).",
   "license": "Apache-2.0",
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "dev": "next dev --port 3700 --hostname 127.0.0.1",
     "build": "next build",
@@ -11,9 +14,10 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "test": "bun test src",
-    "postinstall": "bun scripts/link-protocol.ts"
+    "postinstall": "bun scripts/link-protocol.ts && bun run --filter @chaincraft/client-launch build"
   },
   "dependencies": {
+    "@chaincraft/client-launch": "workspace:*",
     "@chaincraft/protocol": "file:../game-server/packages/protocol",
     "@dnd-kit/core": "6.3.1",
     "@radix-ui/react-collapsible": "1.1.12",

@@ -5,8 +5,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { Board } from "@/components/table/board";
 import { GenericTableView } from "@/components/table/generic-table";
 import { StripSlotProvider } from "@/components/table/strip-slot";
+import { parseLaunch } from "@chaincraft/client-launch";
+
 import { clearMatch, DEV_MATCH_KEY, launchUrlFor, loadMatch, saveMatch, type DevMatch, type DevStorage } from "@/lib/dev-match";
-import { keepToken, parseLaunch, readStoredToken, tokenKey } from "@/lib/launch";
+import { keepToken, readStoredToken, tokenKey } from "@/lib/launch";
 import { choicesPlaceKey, choicesZoneKey } from "@/lib/play/choices-zone";
 import { followStep, holdersKey, holdsTurn, turnsOf } from "@/lib/play/follow";
 import { addEntry, createLog } from "@/lib/play/log";
