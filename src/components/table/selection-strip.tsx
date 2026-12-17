@@ -5,7 +5,7 @@
 // action choice. It says what the selection can do now, offers the Play
 // confirmation only for a move that has no target to click, and Cancel,
 // which forgets the selection locally and sends nothing (server Undo stays in
-// Moves). boardTargets also carries the seat's table context (turn,
+// Moves). The confirmation and Cancel follow the text on the left, next to the cards. boardTargets also carries the seat's table context (turn,
 // messages, prompt controls) when the layout places regions that read it.
 
 import { Button } from "@/components/ui/button";
@@ -40,7 +40,7 @@ export function SelectionStrip({
     <PinnedStrip data-selection-strip={armed.pieceId} role="status">
       <span className="font-semibold">{armed.name}</span>
       {text && <span>· {text}</span>}
-      <span className="ml-auto flex gap-2">
+      <span className="flex gap-2">
         {confirm && (
           <Button size="sm" onClick={confirm.onClick}>
             {confirm.label}

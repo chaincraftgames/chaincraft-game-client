@@ -101,7 +101,7 @@ export function PieceActionStrip({ popup }: { popup: PiecePopup }) {
           ))}
         </span>
       )}
-      <span className="ml-auto">
+      <span>
         <Button size="sm" variant="outline" onClick={popup.cancel}>
           Cancel
         </Button>
