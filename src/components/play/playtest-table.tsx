@@ -1,6 +1,6 @@
 "use client";
 
-// The test page's table: ONE header, ONE table, one scrolling surface. Every seat of the match stays connected in the background
+// The test page's table: ONE toolbar (title, seats, Follow the turn, New match, menu), ONE table, one scrolling surface. Every seat of the match stays connected in the background
 // (SeatHost); the table drawn is the shown seat's SeatTable, the same component /play draws, for that seat's own projected state only.
 // A seat switcher changes whose view is drawn; "Follow the turn" (on by default) changes it to the seat asked to act (src/lib/play/follow.ts).
 // Switching does not touch any connection. A manual switch drops what the person had half-done on the table (a selection: local only,
@@ -25,7 +25,7 @@ import { Notice } from "./notice";
 const NO_CONFIG: ClientConfig = {};
 const NO_CONN: SeatConn = { state: undefined, seatRef: { current: undefined } };
 
-export function PlaytestTable({ match, shown, onShown, onForget }: { match: DevMatch; shown: string; onShown: (player: string) => void; onForget: () => void }) {
+export function PlaytestTable({ match, shown, onShown, onForget, onNewMatch }: { match: DevMatch; shown: string; onShown: (player: string) => void; onForget: () => void; onNewMatch: () => void }) {
   const [config, setConfig] = useState<ConfigOutcome>();
   useEffect(() => {
     let live = true;
@@ -82,50 +82,49 @@ export function PlaytestTable({ match, shown, onShown, onForget }: { match: DevM
       {match.seats.map((s) => (
         <SeatHost key={`${match.session}:${s.player}`} session={match.session} server={match.server} gameVersion={match.gameId} player={s.player} token={s.token} naming={naming} onConn={onConn} />
       ))}
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 flex-col">
-          <h2 className="truncate text-[length:var(--cc-fs-h2)] font-bold leading-tight">{title}</h2>
-          <p className="truncate text-[length:var(--cc-fs-small)] text-cc-muted">
-            Match {match.session} · you are viewing {seat.player} · {match.layout}
-          </p>
+      {/* One toolbar row (it wraps on a phone). The match id, the seat on screen and the layout in use are technical text: under Advanced. */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2" data-dev-toolbar>
+        <h2 className="min-w-0 truncate text-[length:var(--cc-fs-h2)] font-bold leading-tight">{title}</h2>
+        <div role="tablist" aria-label="Seats" className="flex flex-wrap gap-2" data-dev-tabs>
+          {match.seats.map((s) => {
+            const st = conns[s.player]?.state;
+            return (
+              <button
+                key={s.player}
+                type="button"
+                role="tab"
+                aria-selected={seat.player === s.player}
+                onClick={() => choose(s.player)}
+                data-dev-tab={s.player}
+                className={cn("min-h-11 border-2 border-cc-ink px-4 font-bold", seat.player === s.player ? "bg-cc-ink text-cc-bg" : "bg-cc-surface hover:bg-cc-hover")}
+              >
+                {s.player}
+                {turns[s.player] ? <span className="ml-2 font-normal">· to move</span> : null}
+                {st?.outcome ? <span className="ml-2 font-normal">· over</span> : null}
+                {st && st.connection !== "open" && st.connection !== "connecting" ? <span className="ml-2 font-normal">· {st.connection}</span> : null}
+              </button>
+            );
+          })}
         </div>
-        <div className="flex items-center gap-3">
-          <label className="flex min-h-11 items-center gap-2">
-            <input
-              type="checkbox"
-              className="size-5"
-              checked={follow}
-              onChange={(e) => {
-                armed.current = e.target.checked;
-                setFollow(e.target.checked);
-              }}
-              data-dev-follow
-            />
-            Follow the turn
-          </label>
+        <label className="flex min-h-11 items-center gap-2">
+          <input
+            type="checkbox"
+            className="size-5"
+            checked={follow}
+            onChange={(e) => {
+              armed.current = e.target.checked;
+              setFollow(e.target.checked);
+            }}
+            data-dev-follow
+          />
+          Follow the turn
+        </label>
+        <div className="ml-auto flex items-center gap-2">
+          <Button variant="outline" onClick={onNewMatch} data-dev-new-match>
+            New match
+          </Button>
           <SeatMenu details={details} onDetails={setDetails} hasRules={!!cfg.rules} panel={panel} onPanel={setPanel} />
         </div>
-      </header>
-      <div role="tablist" aria-label="Seats" className="flex flex-wrap gap-2" data-dev-tabs>
-        {match.seats.map((s) => {
-          const st = conns[s.player]?.state;
-          return (
-            <button
-              key={s.player}
-              type="button"
-              role="tab"
-              aria-selected={seat.player === s.player}
-              onClick={() => choose(s.player)}
-              data-dev-tab={s.player}
-              className={cn("min-h-11 border-2 border-cc-ink px-4 font-bold", seat.player === s.player ? "bg-cc-ink text-cc-bg" : "bg-cc-surface hover:bg-cc-hover")}
-            >
-              {s.player}
-              {turns[s.player] ? <span className="ml-2 font-normal">· to move</span> : null}
-              {st?.outcome ? <span className="ml-2 font-normal">· over</span> : null}
-              {st && st.connection !== "open" && st.connection !== "connecting" ? <span className="ml-2 font-normal">· {st.connection}</span> : null}
-            </button>
-          );
-        })}
       </div>
 
       <SeatPanels panel={panel} onPanel={setPanel} rules={cfg.rules} log={log} logContext={logContext} reportOf={seat.player} />

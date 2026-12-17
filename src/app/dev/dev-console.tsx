@@ -31,6 +31,8 @@ export function DevConsole() {
   const [match, setMatch] = useState<DevMatch>();
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  // Once a match is running the setup folds away behind the toolbar's "New match" button (the controls stay in the page, only hidden).
+  const [setupOpen, setSetupOpen] = useState(false);
   // The seat on screen (the table follows the turn on its own unless the person turns that off, playtest-table.tsx).
   const [shown, setShown] = useState("");
   // The contract check: this seat's own /play page in a frame, and what the frame last reported.
@@ -110,6 +112,7 @@ export function DevConsole() {
       setFrameSaid(undefined);
       setShown(seats[0].player);
       setMatch(next);
+      setSetupOpen(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -142,11 +145,72 @@ export function DevConsole() {
   // Framed: `return` names this page, so the frame can post its turn back.
   const framedUrl = match && shownSeat ? launchUrlFor(window.location.origin, match, shownSeat, { returnTo: `${window.location.origin}/dev` }) : undefined;
 
+  // The setup (game, players, Start) and the technical text under Advanced. With no match they sit in one panel; with a match running the
+  // panel is folded away (still mounted, so the data-dev-* hooks stay) until "New match", and Advanced moves below the table.
+  const folded = !!match && !setupOpen;
+  const advanced = (
+    <details data-dev-advanced>
+      <summary className="cursor-pointer font-bold">Advanced</summary>
+      <div className="mt-2 flex flex-col gap-3">
+        {match && (
+          <p className="text-[length:var(--cc-fs-small)] text-cc-muted" data-dev-match-info>
+            Match {match.session} · you are viewing {shown || match.seats[0].player} · {match.layout}
+          </p>
+        )}
+        <label className="flex min-h-11 items-center gap-2">
+          <input type="checkbox" className="size-5" checked={ignoreSaved} onChange={(e) => setIgnoreSaved(e.target.checked)} data-dev-ignore-layout />
+          Ignore saved layout
+        </label>
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="flex min-w-0 max-w-full flex-1 flex-col gap-1 sm:w-72 sm:flex-none">
+            Game server address
+            <input className={input} value={server} onChange={(e) => setServer(e.target.value.trim())} data-dev-server />
+          </label>
+          <Button variant="outline" onClick={() => void load()} data-dev-load>
+            Load games
+          </Button>
+        </div>
+        <div className="flex flex-col gap-2 border-t-2 border-cc-line pt-3" data-dev-contract>
+          <p className="font-bold">Check the launch link</p>
+          <p className="text-[length:var(--cc-fs-small)] text-cc-muted">
+            Opens the seat on screen through its normal launch URL, as ChainCraft would: top level in a new tab (it starts with only that seat), or framed here.
+            This page keeps its own connection for the seat as well.
+          </p>
+          {match && shownSeat ? (
+            <div className="flex flex-wrap items-center gap-3">
+              {/* A button, not a link: the launch URL (it holds this seat's token) is built when pressed, so it is never sitting in the page. */}
+              <Button variant="outline" onClick={openStandalone} data-dev-open={shown}>
+                Open {shown} by launch link
+              </Button>
+              <Button variant="outline" onClick={() => setFramed((f) => !f)} data-dev-frame-toggle>
+                {framed ? "Hide framed seat" : `Show ${shown} framed`}
+              </Button>
+            </div>
+          ) : (
+            <p className="text-[length:var(--cc-fs-small)] text-cc-muted">Start a match first.</p>
+          )}
+          {framed && framedUrl && (
+            <div className="flex flex-col gap-1">
+              <iframe key={framedUrl} title={`Seat ${shown} framed`} src={framedUrl} className="h-[70vh] min-h-[480px] w-full border-2 border-cc-ink bg-cc-surface" data-dev-frame={shown} />
+              <p className="text-[length:var(--cc-fs-small)] text-cc-muted" data-dev-frame-said>
+                The frame reports: {frameSaid ?? "nothing yet"}
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    </details>
+  );
+
   return (
     <main className="mx-auto flex w-full flex-col gap-3 px-4 py-4 sm:px-6">
-      <h1 className="text-[length:var(--cc-fs-h1)] font-bold leading-tight">Start a test match</h1>
-      <p className="text-cc-muted">This is a test tool, not a finished game: pick any game on your local server and play every seat yourself to see how it feels.</p>
-      <Panel className="flex flex-col gap-3">
+      {!match && (
+        <>
+          <h1 className="text-[length:var(--cc-fs-h1)] font-bold leading-tight">Start a test match</h1>
+          <p className="text-cc-muted">This is a test tool, not a finished game: pick any game on your local server and play every seat yourself to see how it feels.</p>
+        </>
+      )}
+      <Panel className="flex flex-col gap-3" hidden={folded} data-dev-setup>
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex min-w-0 max-w-full flex-1 flex-col gap-1 sm:flex-none">
             Game
@@ -178,60 +242,18 @@ export function DevConsole() {
         <p className="text-[length:var(--cc-fs-small)] text-cc-muted" data-dev-layout-line>
           {layoutLine(choice)}
         </p>
-        <details data-dev-advanced>
-          <summary className="cursor-pointer font-bold">Advanced</summary>
-          <div className="mt-2 flex flex-col gap-3">
-            <label className="flex min-h-11 items-center gap-2">
-              <input type="checkbox" className="size-5" checked={ignoreSaved} onChange={(e) => setIgnoreSaved(e.target.checked)} data-dev-ignore-layout />
-              Ignore saved layout
-            </label>
-            <div className="flex flex-wrap items-end gap-3">
-              <label className="flex min-w-0 max-w-full flex-1 flex-col gap-1 sm:w-72 sm:flex-none">
-                Game server address
-                <input className={input} value={server} onChange={(e) => setServer(e.target.value.trim())} data-dev-server />
-              </label>
-              <Button variant="outline" onClick={() => void load()} data-dev-load>
-                Load games
-              </Button>
-            </div>
-            <div className="flex flex-col gap-2 border-t-2 border-cc-line pt-3" data-dev-contract>
-              <p className="font-bold">Check the launch link</p>
-              <p className="text-[length:var(--cc-fs-small)] text-cc-muted">
-                Opens the seat on screen through its normal launch URL, as ChainCraft would: top level in a new tab (it starts with only that seat), or framed here.
-                This page keeps its own connection for the seat as well.
-              </p>
-              {match && shownSeat ? (
-                <div className="flex flex-wrap items-center gap-3">
-                  {/* A button, not a link: the launch URL (it holds this seat's token) is built when pressed, so it is never sitting in the page. */}
-                  <Button variant="outline" onClick={openStandalone} data-dev-open={shown}>
-                    Open {shown} by launch link
-                  </Button>
-                  <Button variant="outline" onClick={() => setFramed((f) => !f)} data-dev-frame-toggle>
-                    {framed ? "Hide framed seat" : `Show ${shown} framed`}
-                  </Button>
-                </div>
-              ) : (
-                <p className="text-[length:var(--cc-fs-small)] text-cc-muted">Start a match first.</p>
-              )}
-              {framed && framedUrl && (
-                <div className="flex flex-col gap-1">
-                  <iframe key={framedUrl} title={`Seat ${shown} framed`} src={framedUrl} className="h-[70vh] min-h-[480px] w-full border-2 border-cc-ink bg-cc-surface" data-dev-frame={shown} />
-                  <p className="text-[length:var(--cc-fs-small)] text-cc-muted" data-dev-frame-said>
-                    The frame reports: {frameSaid ?? "nothing yet"}
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-        </details>
-        {error && (
-          <p role="alert" className="text-cc-warn-text">
-            {error}
-          </p>
-        )}
+        {!folded && advanced}
       </Panel>
+      {error && (
+        <p role="alert" className="text-cc-warn-text">
+          {error}
+        </p>
+      )}
 
-      {match && <PlaytestTable match={match} shown={shown || match.seats[0].player} onShown={setShown} onForget={forget} />}
+      {match && (
+        <PlaytestTable match={match} shown={shown || match.seats[0].player} onShown={setShown} onForget={forget} onNewMatch={() => setSetupOpen((o) => !o)} />
+      )}
+      {folded && advanced}
     </main>
   );
 }
