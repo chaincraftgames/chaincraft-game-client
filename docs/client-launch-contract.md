@@ -62,7 +62,7 @@ https://client.example.com/play
 | `definition` | all | **TBD.** URL to GET the static game structure: inventories, gamepiece types, actions and effect ids. |
 | `configSave` | playtest | URL to PUT the client config (section 5). |
 | `assets` | playtest | **TBD.** URL to upload UX assets referenced by the config. |
-| `return` | all, optional | Where to send the player when they leave the game, e.g. back to the lobby. |
+| `return` | play, optional | Where to send the player when they leave the game, e.g. back to the lobby. Playtest launches never carry it (section 7). |
 
 Treat every URL as opaque. Don't build platform URLs yourself; use the ones you are given.
 
@@ -150,9 +150,15 @@ The playtest shell loads your client in one or more iframes, one per seat when t
 
 - Allow framing by ChainCraft origins, e.g. `Content-Security-Policy: frame-ancestors https://*.chaincraft.example`. **TBD:** the exact origin list.
 - Not depend on third-party cookies or on storage that persists across launches. Browsers partition storage inside iframes, so everything your client needs comes from the launch params and the config.
-- Run correctly as several instances side by side in the same page, each with its own `player` and `token`.
+- Run correctly as several instances side by side in the same page, each with its own `player` and `token`. Instances of your client in one shell page share your origin's storage (including `sessionStorage`), so key anything you store by `session` and `player`.
 
-The shell grants the iframe `allow="fullscreen; autoplay; clipboard-write"`. **TBD:** confirm the list.
+The shell sets these on each iframe:
+
+- `sandbox="allow-scripts allow-same-origin allow-forms"`. There is no `allow-top-navigation` or `allow-popups`: your client can't navigate the shell or open windows.
+- `allow="fullscreen; autoplay; clipboard-write"`. **TBD:** confirm the list.
+- `referrerpolicy="no-referrer"`.
+
+Playtest launches carry no `return`. Following it would load ChainCraft inside your iframe; the shell has its own control to end the playtest.
 
 ### Play: top-level
 
@@ -164,7 +170,7 @@ In playtest, the game server records a transcript of every session for the creat
 
 ## 9. Registering a client
 
-To be listed in the ChainCraft client registry, provide:
+For now, registering means an entry in ChainCraft's client registry (`clients.ts` in chaincraft-web), added through a reviewed pull request. The platform only launches registered, enabled clients, and only frames their listed origins. To be listed, provide:
 
 - Name, description and owner contact.
 - Launch URL.
