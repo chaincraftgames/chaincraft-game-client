@@ -12,7 +12,7 @@ import { Info, Minus, Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/kit/icon-button";
-import { Panel } from "@/components/kit/panel";
+import { REGION_LABEL, RegionBlock } from "./table-parts";
 import { Section } from "@/components/kit/section";
 import { cn } from "@/lib/utils";
 import type { LayoutControlInput, LayoutPromptControl } from "@/lib/play/layout";
@@ -22,7 +22,7 @@ import type { PromptAnswer } from "@/lib/play/transport";
 import { DieFace } from "./piece-face";
 import type { TableContext } from "./use-table-intent";
 
-const HEADING = "text-sm font-semibold text-cc-ink";
+const HEADING = REGION_LABEL;
 /** Option lists longer than this read as a stepper instead of one button per option. */
 const STEPPER_FROM = 7;
 
@@ -50,7 +50,7 @@ export function ValueRegion({
 }) {
   const text = message ? latestMessage(context?.messages, message.contains) : undefined;
   return (
-    <Panel data-value-region className="flex flex-col gap-2 py-2">
+    <RegionBlock data-value-region className="flex flex-col gap-2">
       {text && (
         <div data-value-message className="border-2 border-cc-warn bg-cc-surface px-3 py-2">
           <p className="text-xs font-semibold text-cc-warn-text">{message!.label}</p>
@@ -76,7 +76,7 @@ export function ValueRegion({
         )}
       </p>
       </div>
-    </Panel>
+    </RegionBlock>
   );
 }
 
@@ -225,7 +225,7 @@ export function ControlsRegion({
   const stage = context?.stage;
   const yours = !!context?.holdsPrompt && !context.outcome;
   return (
-    <Panel data-controls-region className={cn("flex flex-col gap-3", yours && "border-cc-ink bg-cc-ink/5")}>
+    <RegionBlock data-controls-region className={cn("flex flex-col gap-3", yours && "bg-cc-ink/5")}>
       <div className="flex flex-wrap items-baseline gap-x-3">
         <h2 className={HEADING}>{label}</h2>
         {line && (
@@ -260,7 +260,7 @@ export function ControlsRegion({
           {context.line}
         </p>
       )}
-    </Panel>
+    </RegionBlock>
   );
 }
 
@@ -268,7 +268,7 @@ export function ControlsRegion({
 export function MessagesRegion({ label, count, context }: { label: string; count: number; context?: TableContext }) {
   const messages = context?.messages.slice(-count) ?? [];
   return (
-    <Panel data-messages-region className="flex flex-col gap-1 py-2">
+    <RegionBlock data-messages-region className="flex flex-col gap-1">
       <h2 className={HEADING}>{label}</h2>
       {messages.length === 0 ? (
         <p className="text-xs text-cc-muted">Nothing yet.</p>
@@ -281,7 +281,7 @@ export function MessagesRegion({ label, count, context }: { label: string; count
           ))}
         </ul>
       )}
-    </Panel>
+    </RegionBlock>
   );
 }
 
@@ -289,7 +289,7 @@ export function MessagesRegion({ label, count, context }: { label: string; count
 export function NotesRegion({ label, notes }: { label: string; notes: string[] }) {
   return (
     <div data-notes-region>
-      <Section icon={Info} title={<span className="text-sm">{label}</span>} meta={`${notes.length} ${notes.length === 1 ? "note" : "notes"}`} defaultOpen={false}>
+      <Section icon={Info} title={<span className="text-sm">{label}</span>} meta={`${notes.length} ${notes.length === 1 ? "note" : "notes"}`} defaultOpen={false} className="border-0 bg-transparent shadow-none backdrop-blur-none">
         <ul className="flex list-disc flex-col gap-1 pl-4 text-xs">
           {notes.map((n, i) => (
             <li key={i}>{n}</li>

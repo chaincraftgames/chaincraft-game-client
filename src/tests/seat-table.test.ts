@@ -114,7 +114,7 @@ describe("the hand cell draws the slot, and only the hand cell", () => {
   test("one slot, inside the seat's own hand panel, after its cards", () => {
     const html = draw(layoutWith([THEIRS, HAND, FIELD]));
     expect(html.match(/data-strip-slot/g)?.length).toBe(1);
-    const panels = html.split("data-slot=\"panel\"").slice(1);
+    const panels = html.split("data-slot=\"region\"").slice(1);
     const withSlot = panels.filter((p) => p.includes("data-strip-slot"));
     expect(withSlot.length).toBe(1);
     // Region 1 is the layout's hand; Region 0 is the other seat's hand.
@@ -125,7 +125,7 @@ describe("the hand cell draws the slot, and only the hand cell", () => {
 
   test("the layout's own zone takes the slot instead", () => {
     const html = draw(layoutWith([HAND, FIELD], { choicesZone: "field" }));
-    const withSlot = html.split("data-slot=\"panel\"").slice(1).filter((p) => p.includes("data-strip-slot"));
+    const withSlot = html.split("data-slot=\"region\"").slice(1).filter((p) => p.includes("data-strip-slot"));
     expect(withSlot.length).toBe(1);
     expect(withSlot[0]).toContain("Region 1");
     expect(withSlot[0]).not.toContain("Region 0");

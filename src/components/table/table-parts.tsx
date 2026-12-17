@@ -7,6 +7,7 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
 import { Panel } from "@/components/kit/panel";
+import { cn } from "@/lib/utils";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { DEFAULT_SELECTION_COLOR } from "@/lib/play/preferences";
 
@@ -110,6 +111,23 @@ export function FallbackPanel({
       </Panel>
     </div>
   );
+}
+
+/**
+ * A region of the layout-driven table (board.tsx, table-regions.tsx): flat, with no border or shadow of its own. The Board draws ONE surface
+ * around all its regions (BoardSurface) with a thin rule between them, so the table reads as one playing area. The region stays the whole
+ * drop target and keeps its own outline while lit or dragged over (those classes are put on it by the caller).
+ */
+export function RegionBlock({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="region" className={cn("px-3 py-2", className)} {...props} />;
+}
+
+/** The small inset label of a region (its layout label). */
+export const REGION_LABEL = "text-xs font-semibold text-cc-muted";
+
+/** The one surface around a Board's regions: the house panel look, a thin rule between regions. */
+export function BoardSurface({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-board-surface className={cn("flex flex-col divide-y-2 divide-cc-line border-2 border-cc-ink bg-cc-surface/80 shadow-cc-sm backdrop-blur-sm", className)} {...props} />;
 }
 
 /** The game's own rules text (the config's `rules`), as the third toggle of the bottom row. */

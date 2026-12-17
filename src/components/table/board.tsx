@@ -7,7 +7,6 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp, Layers } from "lucide-react";
 
-import { Panel } from "@/components/kit/panel";
 import { Section } from "@/components/kit/section";
 import { cn } from "@/lib/utils";
 import { classColorFor, type ClassColors, type CompactZone } from "@/lib/play/appearance";
@@ -32,7 +31,7 @@ import { ClassBorder } from "./class-border";
 import { useSelectionColor } from "@/lib/play/preferences";
 import { layoutCardFaces, resolveStandardCard } from "@/lib/play/card-face";
 import { PlayingCardFace } from "./playing-card";
-import { FACE_DOWN, FACE_DOWN_SELECTED, faceDownSelectionStyle, SELECTED_PIECE, selectionStyle } from "./table-parts";
+import { BoardSurface, FACE_DOWN, FACE_DOWN_SELECTED, faceDownSelectionStyle, REGION_LABEL, RegionBlock, SELECTED_PIECE, selectionStyle } from "./table-parts";
 import { targetKey, type Target } from "@/lib/play/table-intent";
 import { dropId, pieceClick } from "@/lib/play/table-drag";
 import type { LifeMarker } from "@/lib/play/life-markers";
@@ -67,7 +66,7 @@ const CARD_ROW =
 // on a live table, room inside the scrolling row for a target's
 // outline (TABLE_TARGET: 2 px wide at a 2 px offset), which the row would
 // otherwise crop at its top and sides.
-const TARGET_ROOM = "px-1 pt-1";
+const TARGET_ROOM = "px-2 pt-2";
 // how much of each card shows in a stack (its title line), in px.
 const STACK_STEP = 28;
 
@@ -677,9 +676,9 @@ function PlayersRegion({ region, ...piece }: PieceProps & { region: Extract<Plac
   const me = region.rows.find((r) => r.self);
   const acting = (id: string) => (id === ctx?.seat && ctx?.holdsPrompt) || !!ctx?.turn?.actors.includes(id);
   return (
-    <Panel data-players-region className="flex flex-col gap-2">
+    <RegionBlock data-players-region className="flex flex-col gap-2">
       <div className="flex flex-wrap items-baseline gap-x-3">
-        <h2 className="text-sm font-semibold text-cc-ink">{region.label}</h2>
+        <h2 className={REGION_LABEL}>{region.label}</h2>
         {me && (
           <p data-you-are className="text-sm font-semibold">
             You are {me.label}
@@ -713,7 +712,7 @@ function PlayersRegion({ region, ...piece }: PieceProps & { region: Extract<Plac
           </div>
         ))}
       </div>
-    </Panel>
+    </RegionBlock>
   );
 }
 
@@ -735,8 +734,8 @@ function Region({
   if (region.kind === "notes") return <NotesRegion label={region.label} notes={region.notes} />;
   if (region.kind === "stats") {
     return (
-      <Panel className="flex flex-wrap items-baseline gap-x-2 gap-y-1 py-2">
-        <h2 className="text-sm font-semibold text-cc-ink">{region.label}</h2>
+      <RegionBlock className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <h2 className={REGION_LABEL}>{region.label}</h2>
         <div className="flex flex-col gap-1">
           {region.rows.map((row) =>
             row.portrait ? (
@@ -753,10 +752,10 @@ function Region({
             )
           )}
         </div>
-      </Panel>
+      </RegionBlock>
     );
   }
-  const heading = <h2 className="text-sm font-semibold text-cc-ink">{region.label}</h2>;
+  const heading = <h2 className={REGION_LABEL}>{region.label}</h2>;
   // Zone title and attached player stats share one compact strip above the
   // cards (full width, wrapping on a narrow screen); the card row never wraps.
   const blocks = attached.map((a) => (
@@ -778,7 +777,7 @@ function Region({
   return (
     <WithDrop on={!!piece.dnd} id={zoneTarget ? dropId(zoneTarget) : `drop:region:${region.id}`} target={zoneTarget} lit={!!zoneTarget}>
       {(bind) => (
-        <Panel
+        <RegionBlock
           ref={bind?.setNodeRef}
           className={cn("flex flex-col gap-2", commitZone && TABLE_TARGET, bind?.over && DROP_OVER)}
           data-hand-panel={blocks.length ? region.id : undefined}
@@ -818,7 +817,7 @@ function Region({
           </div>
           {region.zones.some((z) => z.key === piece.choicesKey) && <StripSlot />}
           {holdsStrip && targets!.strip}
-        </Panel>
+        </RegionBlock>
       )}
     </WithDrop>
   );
@@ -854,13 +853,9 @@ export function Board({
     // A stats region attached to a hand is drawn inside that hand, not again here.
     .filter((region) => !(region.kind === "stats" && region.attachTo))
     .map((region) => <Region key={region.id} region={region} attached={attachedTo(region.id)} strip={strip} choicesKey={choicesKey} {...piece} dnd={!!drag} labels={table.labels} />);
-  // Compact: one column with a smaller gap between the regions. Off: the regions as they were.
-  const board = strip ? (
-    <div data-compact-board className="flex flex-col gap-1">
-      {regions}
-    </div>
-  ) : (
-    <>{regions}</>
+  // One surface around every region (flat regions with a thin rule between them); compact only marks it and tightens nothing else.
+  const board = (
+    <BoardSurface data-compact-board={strip ? "" : undefined}>{regions}</BoardSurface>
   );
   if (!drag) return board;
   // One drag context per seat view: keyed by seat, so "View as" remounts it.
