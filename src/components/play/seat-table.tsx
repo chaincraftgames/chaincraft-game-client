@@ -45,6 +45,7 @@ import { movesStatus } from "@/lib/play/table-controls";
 import { withTopChanges } from "@/lib/play/top-card";
 import { confirmLabel, whatNow } from "@/lib/play/what-now";
 import type { Seat, PromptAnswer, SeatState } from "@/lib/play/transport";
+import { LatestMessages } from "./latest-messages";
 
 /** A seat's connection, owned by the page: its latest state and the handle that sends for it. */
 export interface SeatConn {
@@ -336,15 +337,7 @@ export function SeatTable({ session, player, server, token, config, conn, detail
                 </p>
               </Panel>
             )}
-            {status.latest.length > 0 && (
-              <ul aria-label="Latest messages" className="flex flex-col gap-0.5 border-l-2 border-cc-line pl-2 text-[length:var(--cc-fs-small)]">
-                {status.latest.map((text, i) => (
-                  <li key={i} className={i === status.latest.length - 1 ? "font-bold" : undefined}>
-                    {text}
-                  </li>
-                ))}
-              </ul>
-            )}
+            <LatestMessages lines={status.latest} />
 
             <div data-fallback-row className="grid grid-cols-1 items-start gap-3 md:grid-cols-2">
               <MovesPanel
