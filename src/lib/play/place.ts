@@ -27,6 +27,8 @@ export interface PlacedZone {
   groupBy?: string;
   /** stack or fan the face-down pieces (layout.ts LayoutZone.pile). */
   pile?: "stack" | "fan";
+  /** draw an empty zone as a slim one-line bar (layout.ts LayoutZone.slimEmpty). */
+  slimEmpty?: boolean;
   /**
    * count-only zones with showRevealed: the pieces of this owner the
    * seat view holds and lists in no inventory, in id order. Drawn before the
@@ -248,6 +250,7 @@ export function placeTable(view: ProjectedState, seat: string, layout: PlayLayou
             ...(spec.zone.cells ? { cells: spec.zone.cells } : {}),
             ...(spec.zone.groupBy ? { groupBy: spec.zone.groupBy } : {}),
             ...(spec.zone.pile ? { pile: spec.zone.pile } : {}),
+            ...(spec.zone.slimEmpty ? { slimEmpty: true } : {}),
             ...(spec.zone.showRevealed && "redacted" in zone.data && zone.data.redacted === "count-only"
               ? { revealed: revealedPieces(view, playerId, zone.data.count) }
               : {}),
@@ -339,6 +342,7 @@ export function placeTable(view: ProjectedState, seat: string, layout: PlayLayou
           ...(spec.cells ? { cells: spec.cells } : {}),
           ...(spec.groupBy ? { groupBy: spec.groupBy } : {}),
           ...(spec.pile ? { pile: spec.pile } : {}),
+          ...(spec.slimEmpty ? { slimEmpty: true } : {}),
           ...(spec.showRevealed && ownerId && "redacted" in zone.data && zone.data.redacted === "count-only"
             ? { revealed: revealedPieces(view, ownerId, zone.data.count) }
             : {}),

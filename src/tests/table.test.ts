@@ -116,6 +116,29 @@ describe("a zone the layout places always shows", () => {
   });
 });
 
+describe("the slimEmpty option", () => {
+  const zone = { inventory: "field", owner: "self", label: "Field" };
+  const draw = (extra: object) => {
+    const layout = layoutWith([{ ...zone, ...extra }]);
+    return renderToStaticMarkup(createElement(Board, { table: placeTable(view(), "p1", layout!), view: view(), layout, onSelect: () => undefined, portrait: true }));
+  };
+  test("true and false are accepted, anything else drops the layout", () => {
+    expect(layoutWith([{ ...zone, slimEmpty: true }])).not.toBeNull();
+    expect(layoutWith([{ ...zone, slimEmpty: false }])).not.toBeNull();
+    expect(layoutWith([{ ...zone, slimEmpty: "yes" }])).toBeNull();
+  });
+  test("an empty zone is one slim bar with its name; without the option it is the card-sized area", () => {
+    const slim = draw({ slimEmpty: true });
+    expect(slim).toContain("data-slim");
+    expect(slim).toContain("data-empty-zone");
+    expect(slim).toContain("Field");
+    expect(slim).not.toContain("w-[120px]");
+    const plain = draw({});
+    expect(plain).not.toContain("data-slim");
+    expect(plain).toContain("w-[120px]");
+  });
+});
+
 describe("the pile option", () => {
   const zone = { inventory: "deck", owner: "self", label: "Deck", countOnly: "backs" };
   test("stack and fan are accepted, anything else drops the layout", () => {

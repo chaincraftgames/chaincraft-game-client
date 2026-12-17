@@ -174,7 +174,16 @@ function Quiet({ children }: { children: React.ReactNode }) {
  * a zone the layout places always shows, even with nothing in it: a dashed, card-sized area with the zone's name, so it reads as a
  * place a piece can be dropped. (Only the automatic table drops a zone that holds nothing: generic-table.ts.)
  */
-function EmptyArea({ label, cell }: { label: string; cell: string }) {
+function EmptyArea({ label, cell, slim }: { label: string; cell: string; slim?: boolean }) {
+  // slim (the layout's slimEmpty): one low bar across the zone. The region around it is still the whole drop target.
+  if (slim) {
+    return (
+      <div data-empty-zone data-slim className="flex min-h-12 w-full items-center justify-center gap-2 border-2 border-dashed border-cc-line text-center text-xs text-cc-muted">
+        <span className="font-semibold">{label}</span>
+        <span>empty</span>
+      </div>
+    );
+  }
   return (
     <div data-empty-zone className={cn(cell, "flex flex-col items-center justify-center gap-1 border-dashed border-cc-line text-center text-cc-muted")}>
       <span className="font-semibold">{label}</span>
@@ -466,7 +475,7 @@ function ZoneCells({ zone, noStrip, backs, ...piece }: PieceProps & { zone: Plac
   if ("redacted" in d) {
     if (d.redacted !== "count-only") return <Quiet>hidden</Quiet>;
     // a placed zone with nothing in it is still drawn, as a place to drop.
-    if (d.count === 0) return <EmptyArea label={zone.label} cell={cell} />;
+    if (d.count === 0) return <EmptyArea label={zone.label} cell={cell} slim={zone.slimEmpty} />;
     if ((zone.countOnly === "text" && !backs) && !(zone.pile === "stack")) {
       return <Quiet>{`hidden, ${d.count} ${d.count === 1 ? "piece" : "pieces"}`}</Quiet>;
     }
@@ -498,7 +507,7 @@ function ZoneCells({ zone, noStrip, backs, ...piece }: PieceProps & { zone: Plac
     );
   }
   const slots = slotsOf(d) ?? [];
-  if (slots.length === 0) return <EmptyArea label={zone.label} cell={cell} />;
+  if (slots.length === 0) return <EmptyArea label={zone.label} cell={cell} slim={zone.slimEmpty} />;
   if (row.active) {
     return (
       <div className="flex flex-col gap-1">

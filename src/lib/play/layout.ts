@@ -43,6 +43,12 @@ export interface LayoutZone {
    * draw pile because of its name. Only how the zone is drawn; what is in it is the seat view's.
    */
   pile?: "stack" | "fan";
+  /**
+   * draw this zone as a slim one-line bar while it holds nothing, instead of the card-sized dashed area. The zone's region stays the
+   * whole drop target either way (its size does not change as a piece is lifted or targeted); only the empty zone's own drawing is
+   * smaller. Without it an empty zone is drawn as it always was. Presentation only; it never decides what a zone holds.
+   */
+  slimEmpty?: boolean;
 }
 
 /** the per-player region's zone and count, both player-scoped inventories of the spec. */
@@ -301,7 +307,8 @@ function validZone(zone: unknown): boolean {
     (zone.cells === undefined || zone.cells === "square") &&
     (zone.showRevealed === undefined || typeof zone.showRevealed === "boolean") &&
     (zone.groupBy === undefined || (typeof zone.groupBy === "string" && zone.groupBy.trim() !== "")) &&
-    (zone.pile === undefined || zone.pile === "stack" || zone.pile === "fan")
+    (zone.pile === undefined || zone.pile === "stack" || zone.pile === "fan") &&
+    (zone.slimEmpty === undefined || typeof zone.slimEmpty === "boolean")
   );
 }
 
