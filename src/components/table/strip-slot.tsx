@@ -45,9 +45,27 @@ export function StripSlotProvider({ children }: { children: ReactNode }) {
   return <SlotCtx.Provider value={{ el, setEl, phone }}>{children}</SlotCtx.Provider>;
 }
 
-/** The place under the cards of the choices' cell. Empty (and invisible) until a row is drawn into it; absent outside a provider. */
+/**
+ * The place under the cards of the choices' cell. Empty (and invisible) until a row is drawn into it; absent outside a provider.
+ * Once a row has been drawn, the slot keeps the tallest height it has had (a floor, never a cap), so a selection's row replacing the
+ * short choices row (or the reverse) does not move the table below it.
+ */
 export function StripSlot() {
   const ctx = useContext(SlotCtx);
+  const el = ctx?.el;
+  useEffect(() => {
+    if (!el || typeof ResizeObserver === "undefined") return;
+    let tallest = 0;
+    const watch = new ResizeObserver(() => {
+      const h = Math.ceil(el.getBoundingClientRect().height);
+      if (h > tallest) {
+        tallest = h;
+        el.style.minHeight = `${h}px`;
+      }
+    });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [el]);
   if (!ctx) return null;
   return <div ref={ctx.setEl} data-strip-slot className="empty:hidden" />;
 }

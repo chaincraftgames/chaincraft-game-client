@@ -17,6 +17,7 @@ import { Board, OtherZones } from "@/components/table/board";
 import { HandArrangeProvider } from "@/components/table/hand-arrange";
 import { MovesPanel } from "@/components/table/moves";
 import { PropertiesPanel } from "@/components/table/properties";
+import { RulesPanel } from "@/components/table/table-parts";
 import { ReadableTable } from "@/components/table/generic-table";
 import { outProperty } from "@/lib/play/generic-table";
 import { SeatErrors } from "@/components/table/seat-errors";
@@ -274,26 +275,6 @@ export function SeatTable({ session, player, server, token, config, conn, detail
           </Panel>
         ) : (
           <>
-            <Panel className="flex flex-col gap-1 py-3" data-turn-panel>
-              {state.outcome ? (
-                <>
-                  <p className="font-bold" data-turn-line>
-                    {status.turn ?? "Game over"}
-                  </p>
-                  <p className="text-[length:var(--cc-fs-small)] text-cc-muted">{state.outcome.reason}</p>
-                  {returnHref && <ReturnLink href={returnHref} />}
-                </>
-              ) : (
-                <>
-                  <p className="font-bold" data-turn-line>
-                    {status.turn ?? "Waiting"}
-                  </p>
-                  {holdsNow && state.prompt && !busy && <p data-what-now-line>{whatNow(state.prompt, display, view)}</p>}
-                </>
-              )}
-              {state.notice && <p className="text-[length:var(--cc-fs-small)] text-cc-warn-text">{state.notice}</p>}
-            </Panel>
-
             {table ? (
               <Board
                 table={table}
@@ -337,31 +318,53 @@ export function SeatTable({ session, player, server, token, config, conn, detail
                 </p>
               </Panel>
             )}
-            <LatestMessages lines={status.latest} />
-
-            <div data-fallback-row className="grid grid-cols-1 items-start gap-3 md:grid-cols-2">
-              <MovesPanel
-                display={display}
-                declared={grids ? buildDeclaredGrids(view, grids, display) : undefined}
-                grids={grids}
-                prompt={state.prompt}
-                outcome={state.outcome}
-                connection={state.connection}
-                view={view}
-                layout={layout}
-                onAnswer={answer}
-                canUndo={state.canUndo}
-                onUndo={() => seatRef.current?.undo()}
-                stopped={state.stopped}
-                notice={state.notice}
-                seat={player}
-                turn={state.turn}
-                messages={[]}
-                justHappened={justHappened(state.frames ?? [], view, display)}
-                open={movesOpen}
-                onOpenChange={setMovesOpen}
-              />
-              <PropertiesPanel props={properties} details={details} />
+            {/* The bottom block: the engine's messages on one line, then one row: the turn chip and the Moves, Properties and Rules toggles. */}
+            <div data-bottom-block className="flex flex-col gap-2">
+              <LatestMessages lines={status.latest} />
+              <div data-fallback-row className="flex flex-wrap items-start gap-2">
+                <Panel className="flex min-w-0 flex-[1_1_18rem] flex-col gap-0.5 px-3 py-2" data-turn-panel>
+                  {state.outcome ? (
+                    <>
+                      <p className="font-bold" data-turn-line>
+                        {status.turn ?? "Game over"}
+                      </p>
+                      <p className="text-[length:var(--cc-fs-small)] text-cc-muted">{state.outcome.reason}</p>
+                      {returnHref && <ReturnLink href={returnHref} />}
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-bold" data-turn-line>
+                        {status.turn ?? "Waiting"}
+                      </p>
+                      {holdsNow && state.prompt && !busy && <p data-what-now-line>{whatNow(state.prompt, display, view)}</p>}
+                    </>
+                  )}
+                  {state.notice && <p className="text-[length:var(--cc-fs-small)] text-cc-warn-text">{state.notice}</p>}
+                </Panel>
+                <MovesPanel
+                  display={display}
+                  declared={grids ? buildDeclaredGrids(view, grids, display) : undefined}
+                  grids={grids}
+                  prompt={state.prompt}
+                  outcome={state.outcome}
+                  connection={state.connection}
+                  view={view}
+                  layout={layout}
+                  onAnswer={answer}
+                  canUndo={state.canUndo}
+                  onUndo={() => seatRef.current?.undo()}
+                  stopped={state.stopped}
+                  notice={state.notice}
+                  seat={player}
+                  turn={state.turn}
+                  messages={[]}
+                  justHappened={justHappened(state.frames ?? [], view, display)}
+                  open={movesOpen}
+                  onOpenChange={setMovesOpen}
+                />
+                <PropertiesPanel props={properties} details={details} />
+                {config.rules && <RulesPanel rules={config.rules} />}
+              </div>
             </div>
             {table && details && <OtherZones table={table} view={view} layout={layout} selected={selected} onSelect={setSelected} classColors={classColors} classProperty={classProperty} />}
           </>

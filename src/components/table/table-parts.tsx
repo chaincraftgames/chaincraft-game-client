@@ -3,9 +3,11 @@
 // The plain-column table used when a game has no layout, and the Properties
 // panel both tables share. The layout-driven table is board.tsx.
 
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 
-import { Section } from "@/components/kit/section";
+import { Panel } from "@/components/kit/panel";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { DEFAULT_SELECTION_COLOR } from "@/lib/play/preferences";
 
 /**
@@ -61,8 +63,10 @@ export const MODE_TINT = "bg-cc-tint";
 
 /** A panel's heading, with "<mode> on" beside it while a mode is active. */
 /**
- * The fallback panels (Moves) sit closed under a Section, one tap away, so the table leads. `open` lets the page open one when
- * the table cannot answer a prompt by itself.
+ * The fallback panels (Moves, Properties, Rules) sit closed as slim one-line toggles in the table's bottom row, one tap away, so the table
+ * leads. A closed one is as wide as its label (the row never changes size as a selection changes); an open one takes the whole row below
+ * its siblings. `meta` is the longer description: a tooltip and an accessible description, not drawn in the toggle. `open` lets the page open
+ * one when the table cannot answer a prompt by itself.
  */
 export function FallbackPanel({
   title,
@@ -77,12 +81,45 @@ export function FallbackPanel({
   onOpenChange?: (open: boolean) => void;
   children: ReactNode;
 }) {
+  const [inner, setInner] = useState(false);
+  const isOpen = open ?? inner;
+  const Chevron = isOpen ? ChevronUp : ChevronDown;
   return (
-    <div data-fallback-panel={title}>
-      <Section title={<span className="text-sm">{title}</span>} meta={meta} defaultOpen={false} open={open} onOpenChange={onOpenChange}>
-        <div className="flex flex-col gap-2">{children}</div>
-      </Section>
+    <div data-fallback-panel={title} className="min-w-0 has-[[data-state=open]]:basis-full">
+      <Panel className="p-0 font-cc">
+        <Collapsible
+          open={isOpen}
+          onOpenChange={(next) => {
+            setInner(next);
+            onOpenChange?.(next);
+          }}
+        >
+          <CollapsibleTrigger
+            title={meta}
+            className="flex min-h-10 w-full cursor-pointer items-center justify-between gap-2 px-3 text-left text-sm font-semibold hover:bg-cc-surface/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cc-focus focus-visible:ring-offset-2"
+          >
+            <span>{title}</span>
+            <Chevron className="shrink-0" size={16} aria-hidden />
+          </CollapsibleTrigger>
+          <CollapsibleContent className="px-3 pb-3">
+            <div className="flex flex-col gap-2 border-t-2 border-cc-ink pt-3">
+              {children}
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
+      </Panel>
     </div>
+  );
+}
+
+/** The game's own rules text (the config's `rules`), as the third toggle of the bottom row. */
+export function RulesPanel({ rules }: { rules: string }) {
+  return (
+    <FallbackPanel title="Rules">
+      <p data-rules-text className="whitespace-pre-line text-sm">
+        {rules}
+      </p>
+    </FallbackPanel>
   );
 }
 
