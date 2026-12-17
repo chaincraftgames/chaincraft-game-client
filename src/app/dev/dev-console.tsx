@@ -12,7 +12,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/kit/panel";
 import { PlaytestTable } from "@/components/play/playtest-table";
-import { chooseLayout, layoutLine, layoutUrl, parseSeatMessage, playerChoices } from "@/lib/dev-layout";
+import { loadConfig } from "@/lib/config";
+import { chooseLayout, layoutLine, layoutRejection, layoutUrl, parseSeatMessage, playerChoices } from "@/lib/dev-layout";
 import { clearMatch, launchUrlFor, loadMatch, saveMatch, type DevMatch, type DevSeat } from "@/lib/dev-match";
 import { windowStorage } from "@/lib/launch";
 import { createSession, joinSession, listGames } from "@/lib/play/transport";
@@ -92,6 +93,20 @@ export function DevConsole() {
 
   const choice = useMemo(() => chooseLayout({ gameId, locals, examples, ignore: ignoreSaved }), [gameId, locals, examples, ignoreSaved]);
 
+  // The layout line must not name a layout the client then throws away: the chosen config is loaded the way the table will load it, and
+  // when its layout is not used the line says so and why.
+  const [rejected, setRejected] = useState<string>();
+  useEffect(() => {
+    setRejected(undefined);
+    const url = layoutUrl(choice, window.location.origin);
+    if (!url) return;
+    let live = true;
+    void loadConfig(url).then((outcome) => live && setRejected(layoutRejection(outcome)));
+    return () => {
+      live = false;
+    };
+  }, [choice]);
+
   async function start() {
     if (!gameId) return;
     setBusy(true);
@@ -106,7 +121,7 @@ export function DevConsole() {
       }
       // A new match forgets the old one's tokens (this tab's storage and the page's memory), then keeps the new ones.
       clearMatch(windowStorage());
-      const next: DevMatch = { server, session: made.sessionId, gameId, config: layoutUrl(choice, window.location.origin), layout: layoutLine(choice), seats };
+      const next: DevMatch = { server, session: made.sessionId, gameId, config: layoutUrl(choice, window.location.origin), layout: layoutLine(choice, rejected), seats };
       saveMatch(windowStorage(), next);
       setFramed(false);
       setFrameSaid(undefined);
@@ -240,7 +255,7 @@ export function DevConsole() {
           </Button>
         </div>
         <p className="text-[length:var(--cc-fs-small)] text-cc-muted" data-dev-layout-line>
-          {layoutLine(choice)}
+          {layoutLine(choice, rejected)}
         </p>
         {!folded && advanced}
       </Panel>

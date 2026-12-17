@@ -20,7 +20,7 @@
 import { parseAppearance, type ClassColors, type CompactZone, type EditsTable } from "./play/appearance";
 import type { GameDisplay } from "./play/generic-table";
 import type { GridDecls } from "./play/grid-decl";
-import { parseLayout, type PlayLayout } from "./play/layout";
+import { checkLayout, type PlayLayout } from "./play/layout";
 
 export const CONFIG_FORMAT = "chaincraft-client-config";
 export const CONFIG_VERSION = 1;
@@ -68,9 +68,9 @@ export function parseConfig(raw: unknown): { config: ClientConfig; notes: string
   const config: ClientConfig = {};
   const notes: string[] = [];
   if (raw.layout !== undefined) {
-    const layout = parseLayout(raw.layout);
-    if (layout) config.layout = layout;
-    else notes.push("The config's layout is not valid and was left out.");
+    const checked = checkLayout(raw.layout);
+    if (checked.ok) config.layout = checked.layout;
+    else notes.push(`The config's layout is not valid and was left out (${checked.reason}).`);
   }
   if (raw.display !== undefined) {
     if (isRecord(raw.display)) config.display = raw.display as GameDisplay;

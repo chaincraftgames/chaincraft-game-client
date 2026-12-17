@@ -1,6 +1,8 @@
 // The test page's choices that need no browser: which table layout a game gets, and which player counts to offer.
 // Pure (no React, no file reads) so the rules are tested on their own.
 
+import type { ConfigOutcome } from "./config";
+
 /** "go-fish--3eee388" -> "go-fish": the game's id without its revision tag (two dashes and a hash). */
 export function familyOf(gameId: string): string {
   return gameId.replace(/--[0-9a-f]{5,}$/i, "");
@@ -34,11 +36,30 @@ export function chooseLayout(opts: { gameId: string; locals: readonly string[]; 
   return { kind: "automatic" };
 }
 
-/** The line that says which layout is in use. */
-export function layoutLine(choice: LayoutChoice): string {
-  if (choice.kind === "local") return `Layout: your saved layout (${choice.file})`;
-  if (choice.kind === "example") return `Layout: example layout (${choice.file})`;
+/**
+ * The line that says which layout is in use. `rejected` is why the client threw the chosen layout away (its notes from loading the config);
+ * then the line says so, and that the automatic table is what is drawn, rather than naming a layout that is not in use.
+ */
+export function layoutLine(choice: LayoutChoice, rejected?: string): string {
+  if (choice.kind === "local" || choice.kind === "example") {
+    const what = choice.kind === "local" ? `your saved layout (${choice.file})` : `example layout (${choice.file})`;
+    if (rejected) return `Layout: ${what} was NOT used: ${rejected} The automatic table is drawn instead.`;
+    return `Layout: ${what}`;
+  }
   return choice.ignored ? "Layout: automatic (saved layout ignored)" : "Layout: automatic";
+}
+
+/**
+ * Why a chosen layout is NOT in use, read from loading its config: undefined when it is in use (or none was chosen), else the client's own
+ * notes in one piece. A config that loads without a usable layout part, or does not load at all, is a layout that is not used.
+ */
+export function layoutRejection(outcome: ConfigOutcome): string | undefined {
+  if (outcome.status === "none") {
+    if (outcome.reason === "no-url") return undefined;
+    return outcome.notes.join(" ") || "The server sent no config for it.";
+  }
+  if (outcome.config.layout) return undefined;
+  return outcome.notes.join(" ") || "The config has no layout part.";
 }
 
 /** The `config` value of the launch URL for a choice, or undefined for the automatic layout. */

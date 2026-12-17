@@ -1,12 +1,14 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 
 import { Board } from "@/components/table/board";
 import { MAX_RULES_CHARS, parseConfig } from "@/lib/config";
-import { chooseLayout, familyOf, layoutLine, layoutUrl, parseSeatMessage, playerChoices, seatMessageOrigin, SEAT_MESSAGE } from "@/lib/dev-layout";
+import { chooseLayout, familyOf, layoutLine, layoutRejection, layoutUrl, parseSeatMessage, playerChoices, seatMessageOrigin, SEAT_MESSAGE } from "@/lib/dev-layout";
 import { readPlayerCount } from "@/lib/dev-games";
-import { parseLayout } from "@/lib/play/layout";
+import { checkLayout, parseLayout } from "@/lib/play/layout";
 import { placeTable } from "@/lib/play/place";
 import { dropAnswers, dropScope, readDropPreview } from "@/lib/play/piece-drop";
 import type { ProjectedState, IssuedPrompt } from "@chaincraft/protocol";
@@ -192,5 +194,45 @@ describe("a card dragged on a table with no layout", () => {
     expect(dropAnswers(strip, "a", { confirm: true })).toEqual(["a"]);
     expect(dropAnswers(strip, "a", { confirm: false, piece: "b" })).toBeUndefined();
     expect(dropAnswers(undefined, "a", { confirm: true })).toBeUndefined();
+  });
+});
+
+describe("a layout that is thrown away is not reported as in use", () => {
+  const LOADED = { status: "loaded" as const, notes: [] as string[] };
+  test("the line says the layout was not used, and why, instead of naming it as in use", () => {
+    const line = layoutLine({ kind: "example", file: "go-fish-board.json" }, "The config's layout is not valid and was left out (it has no \"gameId\").");
+    expect(line).toContain("was NOT used");
+    expect(line).toContain("no \"gameId\"");
+    expect(line).toContain("automatic table");
+    expect(layoutLine({ kind: "local", file: "a.json" }, "x")).toContain("your saved layout (a.json) was NOT used");
+    expect(layoutLine({ kind: "automatic" }, "ignored")).toBe("Layout: automatic");
+  });
+  test("layoutRejection: in use, none chosen, rejected, or unusable", () => {
+    expect(layoutRejection({ ...LOADED, config: { layout: { format: "chaincraft-play-layout/1", gameId: "g", regions: [] } } })).toBeUndefined();
+    expect(layoutRejection({ status: "none", reason: "no-url", notes: [] })).toBeUndefined();
+    expect(layoutRejection({ ...LOADED, config: {}, notes: ["The config's layout is not valid and was left out (it has no \"gameId\")."] })).toContain("no \"gameId\"");
+    expect(layoutRejection({ ...LOADED, config: {} })).toBe("The config has no layout part.");
+    expect(layoutRejection({ status: "none", reason: "unavailable", notes: ["The config answered 404; an automatic table is used."] })).toContain("404");
+  });
+  test("parseConfig names the reason a layout is dropped, and checkLayout agrees with parseLayout", () => {
+    const bad = { format: "chaincraft-play-layout/1", regions: [] };
+    const parsed = parseConfig({ format: "chaincraft-client-config", version: 1, layout: bad });
+    expect("config" in parsed && parsed.config.layout).toBeUndefined();
+    expect("notes" in parsed && parsed.notes[0]).toContain('no "gameId"');
+    expect(checkLayout(bad)).toEqual({ ok: false, reason: 'it has no "gameId" (a non-empty string)' });
+    expect(parseLayout(bad)).toBeNull();
+    const good = { format: "chaincraft-play-layout/1", gameId: "g", regions: [] };
+    expect(checkLayout(good).ok).toBe(true);
+    expect(parseLayout(good)).toBe(good as never);
+  });
+  test("every example config that ships with the client is accepted whole; the board example's layout is used", () => {
+    const dir = path.join(process.cwd(), "public", "examples");
+    for (const file of ["go-fish-board.json", "go-fish-readable.json"]) {
+      const parsed = parseConfig(JSON.parse(readFileSync(path.join(dir, file), "utf8")));
+      expect("config" in parsed, file).toBe(true);
+      expect("notes" in parsed && parsed.notes, file).toEqual([]);
+    }
+    const board = parseConfig(JSON.parse(readFileSync(path.join(dir, "go-fish-board.json"), "utf8")));
+    expect("config" in board && board.config.layout?.gameId).toBe("go-fish");
   });
 });

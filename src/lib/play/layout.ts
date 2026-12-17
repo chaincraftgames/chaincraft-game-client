@@ -398,67 +398,81 @@ const REGION_KINDS = ["zones", "stats", "value", "controls", "messages", "notes"
 
 /** Returns the layout if its shape is valid, otherwise null (the caller falls back). */
 export function parseLayout(raw: unknown): PlayLayout | null {
-  if (!isRecord(raw)) return null;
+  const checked = checkLayout(raw);
+  return checked.ok ? checked.layout : null;
+}
+
+/**
+ * The same check as parseLayout, with the first problem found named in words (for the test page, which must say why a layout was not
+ * used). The layout is accepted or rejected as a whole; the reason is only for reading.
+ */
+export function checkLayout(raw: unknown): { ok: true; layout: PlayLayout } | { ok: false; reason: string } {
+  const no = (reason: string) => ({ ok: false as const, reason });
+  if (!isRecord(raw)) return no("it is not a JSON object");
   const r = raw;
-  if (r.format !== LAYOUT_FORMAT || !isString(r.gameId) || !Array.isArray(r.regions)) return null;
+  if (r.format !== LAYOUT_FORMAT) return no(`its format is not "${LAYOUT_FORMAT}"`);
+  if (!isString(r.gameId)) return no('it has no "gameId" (a non-empty string)');
+  if (!Array.isArray(r.regions)) return no('it has no "regions" list');
   const ids = new Set<string>();
   for (const g of r.regions as unknown[]) {
-    if (!isRecord(g) || !isString(g.id) || !isString(g.label) || ids.has(g.id)) return null;
+    if (!isRecord(g) || !isString(g.id) || !isString(g.label)) return no('a region lacks its "id" or "label"');
+    const at = `region "${g.id}"`;
+    if (ids.has(g.id)) return no(`${at}: the id is used twice`);
     ids.add(g.id);
-    if (REGION_KINDS.filter((k) => g[k] !== undefined).length !== 1) return null;
-    if (g.value !== undefined && !validValue(g.value)) return null;
-    if (g.controls !== undefined && g.controls !== true) return null;
-    if (g.messages !== undefined && !(Number.isInteger(g.messages) && (g.messages as number) >= 1 && (g.messages as number) <= 20)) return null;
-    if (g.notes !== undefined && !(Array.isArray(g.notes) && g.notes.length > 0 && g.notes.every(isString))) return null;
-    if (g.players !== undefined && !validPlayers(g.players)) return null;
-    if (g.zones !== undefined && !(Array.isArray(g.zones) && g.zones.every(validZone))) return null;
-    if (g.stats !== undefined && !validStats(g.stats)) return null;
-    if (g.attachTo !== undefined && (g.stats === undefined || !isString(g.attachTo) || g.attachTo === g.id)) return null;
+    if (REGION_KINDS.filter((k) => g[k] !== undefined).length !== 1) return no(`${at}: it must have exactly one of ${REGION_KINDS.join(", ")}`);
+    if (g.value !== undefined && !validValue(g.value)) return no(`${at}: "value" is not valid`);
+    if (g.controls !== undefined && g.controls !== true) return no(`${at}: "controls" must be true`);
+    if (g.messages !== undefined && !(Number.isInteger(g.messages) && (g.messages as number) >= 1 && (g.messages as number) <= 20)) return no(`${at}: "messages" must be a whole number from 1 to 20`);
+    if (g.notes !== undefined && !(Array.isArray(g.notes) && g.notes.length > 0 && g.notes.every(isString))) return no(`${at}: "notes" must be a non-empty list of text`);
+    if (g.players !== undefined && !validPlayers(g.players)) return no(`${at}: "players" is not valid`);
+    if (g.zones !== undefined && !(Array.isArray(g.zones) && g.zones.every(validZone))) return no(`${at}: a zone is not valid`);
+    if (g.stats !== undefined && !validStats(g.stats)) return no(`${at}: "stats" is not valid`);
+    if (g.attachTo !== undefined && (g.stats === undefined || !isString(g.attachTo) || g.attachTo === g.id)) return no(`${at}: "attachTo" is only for a stats region and cannot name itself`);
   }
   if (r.pieceTitle !== undefined) {
-    if (!isRecord(r.pieceTitle) || !Object.values(r.pieceTitle).every(isString)) return null;
+    if (!isRecord(r.pieceTitle) || !Object.values(r.pieceTitle).every(isString)) return no('"pieceTitle" is not valid');
   }
   if (r.pieceSubtitle !== undefined) {
-    if (!isRecord(r.pieceSubtitle) || !Object.values(r.pieceSubtitle).every(isString)) return null;
+    if (!isRecord(r.pieceSubtitle) || !Object.values(r.pieceSubtitle).every(isString)) return no('"pieceSubtitle" is not valid');
   }
   if (r.pieceStats !== undefined) {
-    if (!isRecord(r.pieceStats)) return null;
+    if (!isRecord(r.pieceStats)) return no('"pieceStats" is not valid');
     for (const list of Object.values(r.pieceStats)) {
-      if (!Array.isArray(list)) return null;
-      if (!list.every((s) => isRecord(s) && isString(s.property) && isString(s.short))) return null;
+      if (!Array.isArray(list)) return no('"pieceStats" is not valid');
+      if (!list.every((s) => isRecord(s) && isString(s.property) && isString(s.short))) return no('"pieceStats" is not valid');
     }
   }
   if (r.playActions !== undefined) {
-    if (!isRecord(r.playActions)) return null;
-    if (!Object.values(r.playActions).every((p) => isRecord(p) && isString(p.action) && optString(p.from))) return null;
+    if (!isRecord(r.playActions)) return no('"playActions" is not valid');
+    if (!Object.values(r.playActions).every((p) => isRecord(p) && isString(p.action) && optString(p.from))) return no('"playActions" is not valid');
   }
   if (r.tableActions !== undefined) {
-    if (!isRecord(r.tableActions)) return null;
-    if (!Object.values(r.tableActions).every((list) => Array.isArray(list) && list.every(validTableAction))) return null;
+    if (!isRecord(r.tableActions)) return no('"tableActions" is not valid');
+    if (!Object.values(r.tableActions).every((list) => Array.isArray(list) && list.every(validTableAction))) return no('"tableActions" is not valid');
   }
   if (r.pieceStatus !== undefined) {
-    if (!isRecord(r.pieceStatus) || !Object.values(r.pieceStatus).every(validPieceStatus)) return null;
+    if (!isRecord(r.pieceStatus) || !Object.values(r.pieceStatus).every(validPieceStatus)) return no('"pieceStatus" is not valid');
   }
   if (r.setupActions !== undefined) {
-    if (!Array.isArray(r.setupActions) || !r.setupActions.every(validSetupAction)) return null;
+    if (!Array.isArray(r.setupActions) || !r.setupActions.every(validSetupAction)) return no('"setupActions" is not valid');
   }
   if (r.pieceFaces !== undefined) {
-    if (!isRecord(r.pieceFaces) || !Object.values(r.pieceFaces).every((v) => v === "pips" || v === "number")) return null;
+    if (!isRecord(r.pieceFaces) || !Object.values(r.pieceFaces).every((v) => v === "pips" || v === "number")) return no('"pieceFaces" is not valid');
   }
-  if (r.table !== undefined && r.table !== "readable") return null;
+  if (r.table !== undefined && r.table !== "readable") return no('"table" can only be "readable"');
   if (r.standardCardFace !== undefined) {
-    if (!isRecord(r.standardCardFace) || !Object.values(r.standardCardFace).every(validStandardCardFaceMap)) return null;
+    if (!isRecord(r.standardCardFace) || !Object.values(r.standardCardFace).every(validStandardCardFaceMap)) return no('"standardCardFace" is not valid');
   }
   if (r.promptControls !== undefined) {
-    if (!Array.isArray(r.promptControls) || !r.promptControls.every(validPromptControl)) return null;
+    if (!Array.isArray(r.promptControls) || !r.promptControls.every(validPromptControl)) return no('"promptControls" is not valid');
     const actions = r.promptControls.map((c) => (c as LayoutPromptControl).action);
-    if (new Set(actions).size !== actions.length) return null;
+    if (new Set(actions).size !== actions.length) return no('"promptControls" names an action twice');
   }
-  if (r.fallbackPanels !== undefined && r.fallbackPanels !== "collapsed") return null;
-  if (r.playerLabels !== undefined && r.playerLabels !== "seat") return null;
-  if (r.choicesZone !== undefined && !isString(r.choicesZone)) return null;
-  if (r.rules !== undefined && !(Array.isArray(r.rules) && r.rules.length > 0 && r.rules.every(isString))) return null;
-  return raw as unknown as PlayLayout;
+  if (r.fallbackPanels !== undefined && r.fallbackPanels !== "collapsed") return no('"fallbackPanels" can only be "collapsed"');
+  if (r.playerLabels !== undefined && r.playerLabels !== "seat") return no('"playerLabels" can only be "seat"');
+  if (r.choicesZone !== undefined && !isString(r.choicesZone)) return no('"choicesZone" must be text');
+  if (r.rules !== undefined && !(Array.isArray(r.rules) && r.rules.length > 0 && r.rules.every(isString))) return no('"rules" must be a non-empty list of text');
+  return { ok: true, layout: raw as unknown as PlayLayout };
 }
 
 /**

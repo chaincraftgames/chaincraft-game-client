@@ -3,6 +3,7 @@
  "version": 1,
  "layout": {
   "format": "chaincraft-play-layout/1",
+  "gameId": "go-fish",
   "regions": [
    {
     "id": "opponent-hand",

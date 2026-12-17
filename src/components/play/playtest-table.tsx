@@ -12,6 +12,7 @@ import { Panel } from "@/components/kit/panel";
 import { Button } from "@/components/ui/button";
 import { SeatHost } from "@/components/table/seat-host";
 import { loadConfig, type ClientConfig, type ConfigOutcome } from "@/lib/config";
+import { layoutRejection } from "@/lib/dev-layout";
 import type { DevMatch } from "@/lib/dev-match";
 import { followStep, holdersKey, turnsOf } from "@/lib/play/follow";
 import { logForSeat } from "@/lib/play/log";
@@ -72,6 +73,7 @@ export function PlaytestTable({ match, shown, onShown, onForget, onNewMatch }: {
   const log = useMemo(() => logForSeat(match.session, seat.player, match.gameId), [match.session, seat.player, match.gameId]);
   const outcome = Object.values(conns).find((c) => c.state?.outcome)?.state?.outcome;
   const ready = !!config;
+  const rejection = config ? layoutRejection(config) : undefined;
   const cfg = config?.status === "loaded" ? config.config : NO_CONFIG;
   const logContext: CopyContext = { revisionId: match.gameId, layout: cfg.layout ? { id: null } : null, serverUrl: match.server };
   const title = cfg.display?.name || plainGameName(match.gameId);
@@ -126,6 +128,12 @@ export function PlaytestTable({ match, shown, onShown, onForget, onNewMatch }: {
           <SeatMenu details={details} onDetails={setDetails} hasRules={!!cfg.rules} panel={panel} onPanel={setPanel} />
         </div>
       </div>
+
+      {rejection && (
+        <p role="alert" data-dev-layout-rejected className="border-2 border-cc-orange bg-cc-surface px-3 py-2 text-[length:var(--cc-fs-small)] text-cc-warn-text">
+          The layout for this game was not used: {rejection} The automatic table is drawn instead.
+        </p>
+      )}
 
       <SeatPanels panel={panel} onPanel={setPanel} rules={cfg.rules} log={log} logContext={logContext} reportOf={seat.player} />
 
