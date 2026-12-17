@@ -1,0 +1,191 @@
+{
+ "format": "chaincraft-client-config",
+ "version": 1,
+ "layout": {
+  "format": "chaincraft-play-layout/1",
+  "gameId": "go-fish",
+  "regions": [
+   {
+    "id": "opponent-hand",
+    "label": "Opponent hand",
+    "zones": [
+     {
+      "inventory": "hand",
+      "owner": "opponent",
+      "label": "Hand",
+      "countOnly": "backs"
+     }
+    ]
+   },
+   {
+    "id": "opponent-books",
+    "label": "Opponent books",
+    "zones": [
+     {
+      "inventory": "books",
+      "owner": "opponent",
+      "label": "Books",
+      "groupBy": "rank"
+     }
+    ]
+   },
+   {
+    "id": "pond",
+    "label": "Draw pile",
+    "zones": [
+     {
+      "inventory": "deck",
+      "owner": "game",
+      "label": "Draw pile"
+     }
+    ]
+   },
+   {
+    "id": "your-books",
+    "label": "Your books",
+    "zones": [
+     {
+      "inventory": "books",
+      "owner": "self",
+      "label": "Books",
+      "groupBy": "rank"
+     }
+    ]
+   },
+   {
+    "id": "your-hand",
+    "label": "Your hand",
+    "zones": [
+     {
+      "inventory": "hand",
+      "owner": "self",
+      "label": "Hand"
+     }
+    ]
+   }
+  ],
+  "pieceTitle": {
+   "card": "rank"
+  },
+  "pieceSubtitle": {
+   "card": "suit"
+  },
+  "standardCardFace": {
+   "card": {
+    "rank": "rank",
+    "suit": "suit",
+    "ranks": {
+     "1": "ace",
+     "11": "jack",
+     "12": "queen",
+     "13": "king"
+    }
+   }
+  }
+ },
+ "display": {
+  "name": "Go Fish",
+  "playerCount": {
+   "min": 2,
+   "max": 2
+  },
+  "inventories": {
+   "deck": {
+    "label": "Draw pile",
+    "description": "The face-down draw pile (the \"pond\").",
+    "visibility": "never",
+    "countVisibility": "always",
+    "structure": "stack",
+    "scope": "game"
+   },
+   "drawn": {
+    "label": "Drawn card",
+    "description": "Holds the card just drawn for a moment so goFish can compare its rank to the asked rank before it joins the hand.",
+    "visibility": "never",
+    "countVisibility": "never",
+    "scope": "game"
+   },
+   "hand": {
+    "label": "Hand",
+    "description": "Each player's hidden hand.",
+    "visibility": "owner",
+    "displayHint": "fan",
+    "scope": "player"
+   },
+   "books": {
+    "label": "Books",
+    "description": "Cards from completed four-of-a-kind sets, set aside face up.",
+    "visibility": "always",
+    "displayHint": "pile",
+    "scope": "player"
+   }
+  },
+  "actions": {
+   "drawIfEmpty": {
+    "label": "Draw a card",
+    "description": "A player with an empty hand at the start of a step draws one card from the draw pile, if any remain.",
+    "inputs": {}
+   },
+   "askForRank": {
+    "label": "Ask for a rank",
+    "description": "Ask the other player for all their cards of a rank you hold. If they have any they hand them all over and you go again.",
+    "inputs": {
+     "rank": {
+      "label": "Rank to ask for (1=Ace, 11=Jack, 12=Queen, 13=King)"
+     }
+    }
+   },
+   "goFish": {
+    "label": "Go fish",
+    "description": "After an ask that got nothing, draw one card. If it is the rank you asked for you go again.",
+    "inputs": {}
+   },
+   "settleStep": {
+    "label": "Set aside books",
+    "description": "Sets aside every complete book in the actor's hand, then ends the turn if the ask found nothing and the draw pile is empty, or if the actor has no cards and none can be drawn.",
+    "inputs": {}
+   }
+  },
+  "pieceTypes": {
+   "card": {
+    "category": "card",
+    "description": "A playing card from a standard 52-card deck.",
+    "properties": {
+     "rank": {
+      "label": "Rank",
+      "description": "1 = Ace, 11 = Jack, 12 = Queen, 13 = King."
+     },
+     "suit": {
+      "label": "Suit"
+     }
+    },
+    "order": [
+     "rank",
+     "suit"
+    ]
+   }
+  },
+  "state": {
+   "game": {
+    "askedRank": {
+     "description": "Rank requested by the most recent ask. Read by goFish to see if the drawn card matches."
+    },
+    "fishing": {
+     "description": "True after an ask that got no cards, until the actor has drawn (or the turn ends because the draw pile is empty)."
+    },
+    "endedFor": {
+     "description": "Player id whose turn was last ended. The turn repeat stops when this equals the acting player. Stale values are harmless because they always name the other player."
+    }
+   },
+   "player": {
+    "bookedCards": {
+     "description": "Number of cards in this player's books; always 4 times the number of books made."
+    },
+    "eliminated": {
+     "out": true
+    }
+   }
+  }
+ },
+ "rules": "Go Fish, for two players.\n\nOn your turn, pick a rank you hold at least one card of and ask the other player for it. If they have any, they give you all of that rank and you ask again.\nIf they have none, they say \"Go fish\" and you draw one card from the draw pile. If it is the rank you asked for, you go again; otherwise your turn ends.\nWhenever you hold all four cards of a rank, you lay them down as a book.\nThe game ends when every book is made. The player with more books wins."
+}
