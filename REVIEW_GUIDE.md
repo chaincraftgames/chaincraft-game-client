@@ -74,6 +74,21 @@ What the client cannot get from the protocol today, and so cannot show without a
 4. Which player property means "out of the match".
 5. Resync without closing the socket, or a snapshot request (P1), the connection constants (P2), `PromptAnswer` (P3) and `PlayerStatus` (P4), as in Eric's list.
 
+## What the table-compaction pass changed (CARD 1654)
+
+Eight small commits after `e46dec3`, one per item, each reviewable alone (`git log e46dec3..`). All of it is presentation; nothing reads or infers game rules, and the hidden-information paths are unchanged.
+
+- **Dev toolbar** (`dev-console.tsx`, `playtest-table.tsx`): once a match runs, setup folds into one row (title, seat switcher, Follow the turn, New match, menu). Technical text sits under Advanced. Test page only; the `data-dev-*` hooks are kept.
+- **`appearance.compactZones`** (`seat-table.tsx`): now sets compact when present. A hidden zone is drawn from its count only ("N hidden pieces"). Format text in `docs/CONFIG_FORMAT.md`.
+- **Engine messages** (`latest-messages.tsx`): newest line clamped to one line, with "+N earlier" and an expand toggle. Nothing is dropped.
+- **Bottom block** (`seat-table.tsx`, `table-parts.tsx`, `strip-slot.tsx`): turn chip plus Moves / Properties / Rules toggles in one row; not sticky on phones. The strip slot keeps a height floor so a selection does not make the row jump.
+- **Flat Board regions** (`board.tsx`, `table-regions.tsx`, `table-parts.tsx` `RegionBlock` / `BoardSurface`): the default for every Board layout. Small inset labels; the drop outline, hit area and about 8px of room for the selection glow are kept.
+- **Selection row** (`selection-strip.tsx`, `piece-actions.tsx`): confirm and Cancel sit left, next to the choices.
+- **`slimEmpty` zone option** (`layout.ts`, `place.ts`, `board.tsx`): opt-in per zone; an empty zone shrinks to a bar that is still a full-width drop target. New key, so it needs Eric's blessing (`docs/CONFIG_FORMAT.md`).
+- **Go Fish example and layout honesty** (`public/examples/go-fish-board.json`, `layout.ts` `checkLayout`, `config.ts`, `dev-layout.ts`): the example lacked `gameId`, so the layout was dropped silently while the test page said it was in use. It is fixed, and the test page now says when a layout was not used, and why. `parseLayout` accepts and rejects exactly what it did before; `checkLayout` only adds the reason.
+
+Where to look live: `/dev`, start Go Fish (it uses the example layout) and any game that has no layout at all (the automatic table); a game with a layout of its own in `.dev/configs/` shows the same surface. Check a drag to play, a tap to select and target, the seat switch with Follow the turn, and that the opponent hand shows only a count. Do the same at 390 wide.
+
 ## Known limitations
 
 - Re-sync is close and reopen (the server has no sync request).
