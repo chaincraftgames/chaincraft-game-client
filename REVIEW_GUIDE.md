@@ -97,3 +97,24 @@ Where to look live: `/dev`, start Go Fish (it uses the example layout) and any g
 - `@chaincraft/protocol` is a `file:` link to `../game-server/packages/protocol`, so the repo does not build on its own until the package is published.
 - The test page's default engine address and the `frame-ancestors` origin list (the contract's TBD) are placeholders.
 - The `fromPlayer` check, the `promptId === undefined` branches and the handling of string REST error bodies stay until the protocol changes that make them unnecessary.
+
+## Setting up from a clean clone (checked on 2026-12-17 at the commit this guide ships with)
+
+What worked from a fresh clone with no `.dev` folder, and what it needs that is not in this repo:
+
+- `bun install --frozen-lockfile` (no lockfile change), then `bun run test`, `bun run typecheck`, `bun run lint` and `bun run build` all pass. A production build answers 404 for `/dev` and `/api/dev/*`, 200 for `/play`, and sends `Referrer-Policy: no-referrer` and `frame-ancestors 'self'`.
+- Needs a sibling `../game-server` checkout with its `@chaincraft/protocol` package built (the first step of its `npm run build`). Without it `bun install` cannot link the package.
+- A game server to play against. The game-server repo's own build needs `../game-builder` (the `gamedef` and `compiler` packages) and `../chaincraft-runtime` checked out and built first (without them `tsc` fails with TS2307). Its `games/` folder is a symlink into `../game-builder/packages/gamedef/examples`, so the example games (Go Fish and others) come from game-builder, not from game-server. Any folder of `.yaml` game files works as `GAMES_DIR`.
+- The test page's default engine address is `http://127.0.0.1:3790` and `bun run dev` is fixed to port 3700. For other ports, start the client with `./node_modules/.bin/next dev --port <n> --hostname 127.0.0.1`, start the engine with `CLIENT_ORIGINS=http://127.0.0.1:<n>` and `PORT=<engine port>` (give `PORT` to `scripts/dev-engine.sh stop` too, or it checks port 3790), and type the engine address under **Advanced** on the test page, then press **Load games**.
+- Go Fish with its committed example layout, and a game with no layout (automatic table), both played from a clean clone this way.
+
+## Acceptance review (CARD 1655)
+
+- **Config checking** (`src/lib/config.ts`, `src/lib/play/clean.ts`, `src/tests/config-crash.test.tsx`): `display` and `grids` are checked value by value, a wrong value is left out with a note, and a grid is limited to 100 by 100. The shape tables `DISPLAY` and `GRIDS` in `config.ts` list the keys the client reads. When `GameDisplay` or `GridDecl` gains a key, add it there too, or a config's value for it is dropped.
+- **Check live on `/play`:** the page has no test-page controls, the token is gone from the address after load, a reload keeps the seat, and a framed seat (`/dev` > Advanced > **Show framed**) plays the same.
+- **Game title and player names** are ids on `/play` (the launch link does not pass names). The title is the game id with its revision tag dropped.
+- **A finished game after a reload** shows no result: the sync frame carries no outcome.
+- **Tapping a hand card** in a game whose prompt is a list of numbers only selects the card (its values show under Properties); the numbers stay in the choice row.
+- **Long values** in an automatic table card can wrap out of the card, so a name can look empty there; Properties shows it whole.
+- **Text-faced dice** are not drawn (a die whose face is a string has no face shown, and a face-down one reads as a hidden card).
+- **Art:** there is no image support (card art, card backs, portraits, board backgrounds, tile art, frames). Color and shape come from `src/theme.css` and the config's `appearance.classColors`.
