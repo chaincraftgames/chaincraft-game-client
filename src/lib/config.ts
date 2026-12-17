@@ -18,6 +18,7 @@
 // a network failure, a body that is not JSON, or a format this client does not know also means none.
 
 import { parseAppearance, type ClassColors, type CompactZone, type EditsTable } from "./play/appearance";
+import { clean, type Shape } from "./play/clean";
 import type { GameDisplay } from "./play/generic-table";
 import type { GridDecls } from "./play/grid-decl";
 import { checkLayout, type PlayLayout } from "./play/layout";
@@ -50,6 +51,54 @@ export interface ClientConfig {
   rules?: string;
 }
 
+const COUNT: Shape = { min: 0, max: 1000 };
+/** What GameDisplay reads, except `details`: that is the viewer's own switch, never the config's. */
+const DISPLAY: Shape = {
+  fields: {
+    name: "string",
+    playerCount: { fields: { min: COUNT, max: COUNT } },
+    inventories: {
+      each: {
+        fields: { label: "string", description: "string", displayHint: "string", visibility: "string", show: "boolean", pile: { oneOf: ["stack", "fan"] } },
+      },
+    },
+    actions: { each: { fields: { label: "string", description: "string", inputs: { each: { fields: { label: "string" } } } } } },
+    pieceTypes: {
+      each: {
+        fields: {
+          description: "string",
+          order: "strings",
+          nameProperty: "string",
+          properties: { each: { fields: { label: "string", description: "string", show: "boolean" } } },
+        },
+      },
+    },
+    state: {
+      fields: {
+        game: { each: { fields: { description: "string", show: "boolean" } } },
+        player: { each: { fields: { description: "string", show: "boolean", out: "boolean" } } },
+      },
+    },
+  },
+};
+/** Most columns or rows of a declared board: every cell is drawn, so a huge one would freeze the page. */
+const MAX_GRID_SIDE = 100;
+const SIDE: Shape = { min: 1, max: MAX_GRID_SIDE };
+const GRIDS: Shape = {
+  each: {
+    fields: {
+      columns: "string",
+      rows: "string",
+      pieces: "strings",
+      size: { fields: { columns: SIDE, rows: SIDE, first: { oneOf: [0, 1] } }, required: ["columns", "rows", "first"] },
+      answers: { each: { fields: { column: "string", row: "string" }, required: ["column", "row"] } },
+      show: "strings",
+      cellShape: { oneOf: ["square", "card"] },
+    },
+    required: ["columns", "rows", "pieces"],
+  },
+};
+
 /** Most characters of rules text kept (a page of rules, not a book). */
 export const MAX_RULES_CHARS = 20000;
 
@@ -59,6 +108,8 @@ export type ConfigOutcome =
   | { status: "none"; reason: "no-url" | "empty" | "unavailable" | "unusable"; notes: string[] };
 
 const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+
+const leftOutNote = (path: string) => `The config's ${path.slice(0, 120)} is not valid and was left out.`;
 
 /** Reads a config document that was already parsed from JSON. */
 export function parseConfig(raw: unknown): { config: ClientConfig; notes: string[] } | { problem: string } {
@@ -73,8 +124,10 @@ export function parseConfig(raw: unknown): { config: ClientConfig; notes: string
     else notes.push(`The config's layout is not valid and was left out (${checked.reason}).`);
   }
   if (raw.display !== undefined) {
-    if (isRecord(raw.display)) config.display = raw.display as GameDisplay;
-    else notes.push("The config's display is not valid and was left out.");
+    const leftOut: string[] = [];
+    const display = clean(raw.display, DISPLAY, "display", leftOut);
+    if (display) config.display = display as GameDisplay;
+    notes.push(...leftOut.map(leftOutNote));
   }
   // A piece type's name property named in the display part also names its pieces on a layout's table, unless the layout names one itself.
   if (config.layout && config.display?.pieceTypes) {
@@ -93,9 +146,10 @@ export function parseConfig(raw: unknown): { config: ClientConfig; notes: string
     } else notes.push(`The config's appearance is not valid and was left out (${parsed.reason}).`);
   }
   if (raw.grids !== undefined) {
-    if (isRecord(raw.grids) && Object.values(raw.grids).every((g) => isRecord(g) && typeof g.columns === "string" && typeof g.rows === "string" && Array.isArray(g.pieces))) {
-      config.grids = raw.grids as unknown as GridDecls;
-    } else notes.push("The config's grids are not valid and were left out.");
+    const leftOut: string[] = [];
+    const grids = clean(raw.grids, GRIDS, "grids", leftOut) as GridDecls | undefined;
+    if (grids && (leftOut.length === 0 || Object.keys(grids).length > 0)) config.grids = grids;
+    notes.push(...leftOut.map(leftOutNote));
   }
   if (raw.rules !== undefined) {
     if (typeof raw.rules === "string" && raw.rules.trim() !== "" && raw.rules.length <= MAX_RULES_CHARS) config.rules = raw.rules;
