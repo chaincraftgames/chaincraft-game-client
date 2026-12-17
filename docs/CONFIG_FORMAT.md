@@ -23,7 +23,7 @@ All five parts are optional.
 | --- | --- |
 | `layout` | Regions and zones of the table, which zones to draw as backs or counts, piece titles and subtitles, standard card faces, optional table gestures (`tableActions`, `setupActions`), status labels, value panels. A layout gives the table a card drag (drag a card onto a target, or a piece onto another). |
 | `display` | The game's own words: its name, labels and descriptions for inventories and actions, and how each inventory is shown. |
-| `appearance` | Presentation: `classColors` (value to hex color) with `classProperty` (the piece property whose value picks the color; without it no piece is colored), `modeProperty`, `edits`, `compactZones`. |
+| `appearance` | Presentation: `classColors` (value to hex color) with `classProperty` (the piece property whose value picks the color; without it no piece is colored), `modeProperty`, `edits`, `compactZones` (zones drawn as a count strip with a chevron to open them; a non-empty list also turns the compact board on; a hidden zone is drawn from its count only). |
 | `grids` | Declared grids, by inventory: which piece properties are the column and the row, the size, which action inputs answer the column and row, and what to show on a cell. |
 
 The `rules` part is plain text, a string of at most 20,000 characters; line breaks are kept. The menu shows a **Rules** item only when the config has it. Anything else (not a string, empty, too long) is left out.

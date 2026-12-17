@@ -302,6 +302,7 @@ export function SeatTable({ session, player, server, token, config, conn, detail
                 onSelect={select}
                 classColors={classColors}
                 classProperty={classProperty}
+                compact={!!config.appearance?.compactZones?.length}
                 compactZones={config.appearance?.compactZones}
                 seat={player}
                 targets={boardTargets(intent, deselect, popup)}
