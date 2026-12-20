@@ -1,0 +1,125 @@
+/*
+ * ChainCraft client theme: the ONE place for every color, font, radius, border, shadow and spacing value.
+ * Nothing else in src/ names a color or a size for the look (THEME.md says what each token controls).
+ *
+ * Part 1 is plain :root / .dark custom properties under the --cc- prefix, the same names and values as chaincraft-web's community pages
+ * (src/components/community/community.css), so the two apps can share this part as it stands. Part 2 is this client's Tailwind mapping:
+ * it turns the variables into utilities (bg-cc-surface, text-cc-ink, shadow-cc-sm ...) and is not shared.
+ */
+
+/* ---------- Part 1: tokens (shareable) ---------- */
+:root {
+  /* color: theme (flips in dark mode) */
+  --cc-bg: #f5f5f5; /* page background, inset fields */
+  --cc-surface: #ffffff; /* panels, cards, buttons, menus */
+  --cc-ink: #182c28; /* all text and every 2px outline */
+  --cc-muted: #4a5754; /* secondary text */
+  --cc-line: #d1d1d1; /* inner dividers, quiet borders, empty slots */
+  --cc-hover: #f0f0f0; /* hover fill */
+  --cc-tint: #f7e4d9; /* pending / mode / "look here" fill */
+  --cc-primary: #182c28; /* primary button fill */
+  --cc-primary-hover: #24403a;
+  --cc-on-primary: #ffffff; /* text on primary */
+  --cc-focus: #6454e3; /* keyboard focus ring */
+  --cc-shadow: rgb(24 44 40 / 0.22); /* hard shadow color */
+  --cc-shadow-strong: rgb(24 44 40 / 0.3);
+  --cc-grid: rgb(24 44 40 / 0.035); /* page grid lines */
+
+  /* color: brand (same in light and dark) */
+  --cc-orange: #ff4c00; /* attention: whose turn, offered pieces, errors (borders and fills) */
+  --cc-purple: #6454e3;
+  --cc-green: #00ce89; /* good news (heal), the selected card */
+  --cc-lilac: #c484fb;
+  --cc-on-bright: #182c28; /* text on orange, green and lilac fills */
+  --cc-on-purple: #ffffff;
+
+  /* color: this client only (not in chaincraft-web yet) */
+  --cc-warn-text: #b93800; /* orange dark enough to read as text on white (4.9:1); --cc-orange is too light for small text */
+  --cc-select: var(--cc-green); /* the selected card's border and glow (the viewer may pick another in Settings) */
+
+  /* color: the physical cards (a card keeps its own paper and ink in light and dark) */
+  --cc-card-paper: #ffffff;
+  --cc-card-ink: #1a1a1a;
+  --cc-card-red: #b3202a;
+  --cc-card-back: #e6e6e6;
+  --cc-card-back-lines: rgb(0 0 0 / 0.14);
+
+  /* shape */
+  --cc-border: 2px; /* every outline */
+  --cc-radius: 0; /* square corners everywhere */
+  --cc-shadow-xs: 2px 2px 0 var(--cc-shadow);
+  --cc-shadow-sm: 3px 3px 0 var(--cc-shadow);
+  --cc-shadow-md: 4px 4px 0 var(--cc-shadow);
+  --cc-shadow-lift: 5px 5px 0 var(--cc-shadow-strong);
+  --cc-shadow-up: 0 -3px 0 var(--cc-shadow); /* the bar pinned to the bottom edge */
+
+  /* type */
+  --cc-font: var(--font-geist-mono-face), ui-monospace, Menlo, Consolas, monospace;
+  --cc-fs-body: 14px;
+  --cc-fs-small: 13px;
+  --cc-fs-tag: 12px;
+  --cc-fs-h2: 20px;
+  --cc-fs-h1: 26px;
+
+  /* space */
+  --cc-control-h: 44px; /* the touch target: buttons and inputs */
+  --cc-control-h-sm: 40px;
+  --cc-gap: 12px; /* between table parts */
+  --cc-pad: 16px; /* panel padding */
+  --cc-max: 1120px; /* widest the page column gets */
+}
+
+.dark {
+  color-scheme: dark;
+  --cc-bg: #0e1715;
+  --cc-surface: #15241f;
+  --cc-ink: #e6ece8;
+  --cc-muted: #a8b8b3;
+  --cc-line: #2c4640;
+  --cc-hover: #1d332d;
+  --cc-tint: #3b2618;
+  --cc-primary: #00ce89;
+  --cc-primary-hover: #33d9a1;
+  --cc-on-primary: #0e1715;
+  --cc-focus: #c484fb;
+  --cc-shadow: rgb(0 0 0 / 0.55);
+  --cc-shadow-strong: rgb(0 0 0 / 0.7);
+  --cc-grid: rgb(230 236 232 / 0.035);
+  --cc-warn-text: #ff8a57;
+}
+
+/* ---------- Part 2: Tailwind mapping (this client only) ---------- */
+@theme inline {
+  --color-cc-bg: var(--cc-bg);
+  --color-cc-surface: var(--cc-surface);
+  --color-cc-ink: var(--cc-ink);
+  --color-cc-muted: var(--cc-muted);
+  --color-cc-line: var(--cc-line);
+  --color-cc-hover: var(--cc-hover);
+  --color-cc-tint: var(--cc-tint);
+  --color-cc-primary: var(--cc-primary);
+  --color-cc-primary-hover: var(--cc-primary-hover);
+  --color-cc-on-primary: var(--cc-on-primary);
+  --color-cc-focus: var(--cc-focus);
+  --color-cc-orange: var(--cc-orange);
+  --color-cc-warn: var(--cc-orange);
+  --color-cc-warn-text: var(--cc-warn-text);
+  --color-cc-purple: var(--cc-purple);
+  --color-cc-green: var(--cc-green);
+  --color-cc-lilac: var(--cc-lilac);
+  --color-cc-on-bright: var(--cc-on-bright);
+  --color-cc-on-purple: var(--cc-on-purple);
+  --color-cc-select: var(--cc-select);
+  --shadow-cc-xs: var(--cc-shadow-xs);
+  --shadow-cc-sm: var(--cc-shadow-sm);
+  --shadow-cc: var(--cc-shadow-md);
+  --shadow-cc-lift: var(--cc-shadow-lift);
+  --shadow-cc-up: var(--cc-shadow-up);
+  --font-cc: var(--cc-font);
+  --radius: var(--cc-radius);
+  --radius-sm: var(--cc-radius);
+  --radius-md: var(--cc-radius);
+  --radius-lg: var(--cc-radius);
+  --radius-xl: var(--cc-radius);
+  --radius-full: var(--cc-radius);
+}

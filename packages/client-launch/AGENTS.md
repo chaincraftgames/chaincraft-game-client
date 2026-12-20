@@ -10,7 +10,6 @@ This package implements the ChainCraft client launch contract (`docs/client-laun
 ## Setup
 
 ```sh
-bun install
-bun link   # once, so ../dev-launcher can resolve this package
+bun install   # at the repo root: installs the workspace and builds this package
 git config core.hooksPath .githooks   # once per clone: the pre-commit hook runs the browser-safe check
 ```

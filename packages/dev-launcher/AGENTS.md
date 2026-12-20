@@ -9,12 +9,6 @@ A local stand-in for the ChainCraft platform's side of the client launch contrac
 
 ## Setup
 
-Both `@chaincraft/*` dependencies are `link:` dependencies, and `@chaincraft/client-launch` resolves to its built `dist/`:
+Run `bun install` at the repo root. It installs this workspace, links `@chaincraft/client-launch` (`workspace:*`) and builds it, since this package resolves it from its `dist/`. `@chaincraft/protocol` is a `file:` dependency on `game-server/packages/protocol`, checked out next to this repo.
 
-```sh
-(cd <platform-repo>/game-server/packages/protocol && bun link)
-(cd ../client-launch && bun install && bun run build && bun link)
-bun install
-```
-
-Rebuild `../client-launch` after changing it.
+Rebuild `../client-launch` after changing it: `bun run --filter @chaincraft/client-launch build`.
