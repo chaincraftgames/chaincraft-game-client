@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 
+import { createLog, recordFrame } from "@/lib/play/log";
 import { openSeat, POLICY_CLOSE_CODE, RETRY_DELAYS_MS, retryDelay, SEAT_GONE_CODES, type Seat, type SeatState } from "@/lib/play/transport";
 
 class FakeSocket {
@@ -144,6 +145,38 @@ describe("the seat connection", () => {
     FakeSocket.all[0].drop(1006);
     expect(seat.ready()).toBe(false);
     expect(FakeSocket.all[0].sent).toHaveLength(0);
+  });
+});
+
+describe("a match that ended while this seat was not connected", () => {
+  const sync = (extra: Record<string, unknown>) => ({ type: "sync", data: { protocolVersion: 1, messages: [], stateChangeSeq: 0, messageSeq: 0, ...extra } });
+
+  test("the sync brings the result, and a later sync without one keeps it", () => {
+    const s = FakeSocket.all[0];
+    s.open();
+    s.frame(sync({}));
+    expect(last.outcome).toBeUndefined();
+    s.frame(sync({ outcome: { winnerIds: ["p1"], reason: "win-conditions" } }));
+    expect(last.outcome).toEqual({ winnerIds: ["p1"], reason: "win-conditions" });
+    s.frame(sync({}));
+    expect(last.outcome?.winnerIds).toEqual(["p1"]);
+  });
+
+  test("a result that is not shaped as the protocol says is not used, and the rest of the sync is", () => {
+    const s = FakeSocket.all[0];
+    s.open();
+    for (const outcome of [null, "won", {}, { reason: 3 }, { reason: "x", winnerIds: "p1" }, { reason: "x", winnerIds: [1] }]) {
+      s.frame(sync({ outcome }));
+      expect(last.outcome).toBeUndefined();
+      expect(last.connection).toBe("open");
+    }
+  });
+
+  test("the game report says once that the match ended", () => {
+    const log = createLog({ matchId: "s1", seat: "p1" });
+    const outcome = { winnerIds: ["p1"], reason: "win-conditions" };
+    for (const f of [{ type: "complete", data: outcome }, sync({ outcome }), sync({ outcome })]) recordFrame(log, f as never);
+    expect(log.entries.filter((e) => e.data.event === "complete")).toHaveLength(1);
   });
 });
 

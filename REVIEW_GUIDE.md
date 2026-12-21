@@ -113,7 +113,6 @@ What worked from a fresh clone with no `.dev` folder, and what it needs that is 
 - **Config checking** (`src/lib/config.ts`, `src/lib/play/clean.ts`, `src/tests/config-crash.test.tsx`): `display` and `grids` are checked value by value, a wrong value is left out with a note, and a grid is limited to 100 by 100. The shape tables `DISPLAY` and `GRIDS` in `config.ts` list the keys the client reads. When `GameDisplay` or `GridDecl` gains a key, add it there too, or a config's value for it is dropped.
 - **Check live on `/play`:** the page has no test-page controls, the token is gone from the address after load, a reload keeps the seat, and a framed seat (`/dev` > Advanced > **Show framed**) plays the same.
 - **Game title and player names** are ids on `/play` (the launch link does not pass names). The title is the game id with its revision tag dropped.
-- **A finished game after a reload** shows no result: the sync frame carries no outcome.
 - **Tapping a hand card** in a game whose prompt is a list of numbers only selects the card (its values show under Properties); the numbers stay in the choice row.
 - **Long values** in an automatic table card can wrap out of the card, so a name can look empty there; Properties shows it whole.
 - **Text-faced dice** are not drawn (a die whose face is a string has no face shown, and a face-down one reads as a hidden card).

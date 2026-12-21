@@ -76,6 +76,8 @@ export interface MatchLog {
   nextN: number;
   attempt: number;
   started: boolean;
+  /** The match's end is in the log. */
+  over?: boolean;
   prompt?: PromptRef & { key: string };
   answers: number;
   /** Answers sent with no update or error after them yet. */
@@ -250,6 +252,13 @@ function promptChoices(prompt: IssuedPrompt): Record<string, unknown> {
   return { options: Array.isArray(prompt.options) ? prompt.options.length : "absent" };
 }
 
+/** The match's end, once: the complete frame and every later sync carry the same outcome. */
+function recordOutcome(log: MatchLog, outcome: unknown): void {
+  if (log.over) return;
+  log.over = true;
+  addEntry(log, "lifecycle", { event: "complete", outcome }, log.matchId ? `complete:${log.matchId}` : undefined);
+}
+
 export function recordFrame(log: MatchLog, frame: ServerMessage): void {
   const type = (frame as { type?: unknown })?.type;
   switch (frame.type) {
@@ -278,6 +287,7 @@ export function recordFrame(log: MatchLog, frame: ServerMessage): void {
       }
       if (prompt) showPrompt(log, prompt, "sync");
       else log.prompt = undefined;
+      if (d.outcome) recordOutcome(log, d.outcome);
       return;
     }
     case "prompt": {
@@ -312,12 +322,7 @@ export function recordFrame(log: MatchLog, frame: ServerMessage): void {
       return;
     case "complete":
       addEntry(log, "received", { frame: "complete" });
-      addEntry(
-        log,
-        "lifecycle",
-        { event: "complete", outcome: frame.data },
-        log.matchId ? `complete:${log.matchId}` : undefined
-      );
+      recordOutcome(log, frame.data);
       log.prompt = undefined;
       return;
     case "player-status-update":
