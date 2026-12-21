@@ -116,5 +116,4 @@ What worked from a fresh clone with no `.dev` folder, and what it needs that is 
 - **A finished game after a reload** shows no result: the sync frame carries no outcome.
 - **Tapping a hand card** in a game whose prompt is a list of numbers only selects the card (its values show under Properties); the numbers stay in the choice row.
 - **Long values** in an automatic table card can wrap out of the card, so a name can look empty there; Properties shows it whole.
-- **Text-faced dice** are not drawn (a die whose face is a string has no face shown, and a face-down one reads as a hidden card).
 - **Art:** there is no image support (card art, card backs, portraits, board backgrounds, tile art, frames). Color and shape come from `src/theme.css` and the config's `appearance.classColors`.

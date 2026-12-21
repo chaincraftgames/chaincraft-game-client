@@ -146,6 +146,12 @@ export function unseenOf(data: PartialProjectedInventory): number {
   return data.count !== undefined ? Math.max(0, data.count - shown) : shown === 0 ? 1 : 0;
 }
 
+/** The face a piece shows (a die's roll), a number or text, when the seat view sends one. Blank text is no face. */
+export function faceOf(piece: { faceValue?: number | string }): number | string | undefined {
+  const face = piece.faceValue;
+  return typeof face === "number" || (typeof face === "string" && face.trim() !== "") ? face : undefined;
+}
+
 /**
  * A piece the seat view lists but gives this seat nothing to read from: face down, no face value, no visible property
  * values. It is drawn as a back, never named by its id (an id can spell the card: hearts11). Pieces the view omits
@@ -153,7 +159,7 @@ export function unseenOf(data: PartialProjectedInventory): number {
  */
 export function isConcealed(piece: { faceUp?: boolean; faceValue?: number | string; properties?: Record<string, unknown> } | undefined): boolean {
   if (!piece) return true;
-  return piece.faceUp === false && typeof piece.faceValue !== "number" && !Object.values(piece.properties ?? {}).some((v) => typeof v === "string" || typeof v === "number" || typeof v === "boolean");
+  return piece.faceUp === false && faceOf(piece) === undefined && !Object.values(piece.properties ?? {}).some((v) => typeof v === "string" || typeof v === "number" || typeof v === "boolean");
 }
 
 /** How many pieces a zone holds, when the view says; undefined for a hidden zone. */
@@ -495,7 +501,8 @@ export function pieceStatsLine(view: ProjectedState, pieceId: string, layout: Pl
  * player in a dice game could not see their own roll unless they selected each die.
  */
 export function plainPieceBrief(piece: { faceValue?: number | string; properties?: Record<string, unknown> }): string {
-  const parts = typeof piece.faceValue === "number" ? [`face ${piece.faceValue}`] : [];
+  const face = faceOf(piece);
+  const parts = face !== undefined ? [`face ${face}`] : [];
   for (const [k, v] of Object.entries(piece.properties ?? {})) if (typeof v === "number" || typeof v === "boolean") parts.push(`${k} ${String(v)}`);
   return parts.join(" · ");
 }

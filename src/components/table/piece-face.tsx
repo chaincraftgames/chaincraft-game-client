@@ -1,5 +1,5 @@
 // A piece's face value as the seat view sends it: die pips for
-// 1 to 6 when the layout's pieceFaces says "pips", the number otherwise. It
+// 1 to 6 when the layout's pieceFaces says "pips", the number or text otherwise. It
 // draws a value it is given and nothing else; a piece whose view carries no
 // faceValue gets no face.
 
@@ -29,8 +29,9 @@ export function DieFace({ value, size = 40, className }: { value: number; size?:
   );
 }
 
-/** A value drawn the layout's way: pips for "pips" (falling back to the number outside 1 to 6), else the number. */
-export function FaceValue({ value, style, size }: { value: number; style?: "pips" | "number"; size?: number }) {
+/** A value drawn the layout's way: pips for "pips" (falling back to the number outside 1 to 6), else the number. Text is always written out. */
+export function FaceValue({ value, style, size }: { value: number | string; style?: "pips" | "number"; size?: number }) {
+  if (typeof value === "string") return <span className="line-clamp-2 max-w-full min-w-0 break-words font-semibold">{value}</span>;
   if (style === "pips") return <DieFace value={value} size={size} />;
   return <span className="font-semibold">{value}</span>;
 }

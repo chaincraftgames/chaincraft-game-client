@@ -13,6 +13,7 @@ import { classColorFor, type ClassColors, type CompactZone } from "@/lib/play/ap
 import type { PlayLayout } from "@/lib/play/layout";
 import {
   countOf,
+  faceOf,
   isConcealed,
   partialOf,
   pieceStatsLine,
@@ -300,7 +301,7 @@ function PieceButton({
   const statusText = statuses.map((s) => s.text).join(", ");
   // the piece's face value exactly as the seat view sends it, drawn the layout's way.
   const faceStyle = layout?.pieceFaces?.[piece.typeId];
-  const face = faceStyle && typeof piece.faceValue === "number" ? piece.faceValue : undefined;
+  const face = faceStyle ? faceOf(piece) : undefined;
   if (square) {
     return (
       <button
@@ -314,7 +315,9 @@ function PieceButton({
         style={selected === id ? selectionStyle(selectionColor) : undefined}
         className={cn(
           SQUARE,
-          "flex items-center justify-center bg-cc-surface cursor-pointer",
+          "flex items-center justify-center text-center bg-cc-surface cursor-pointer",
+          // a long word on a die fits on one line instead of breaking in the middle.
+          typeof face === "string" && /\S{8}/.test(face) && "text-[10px]",
           selected === id ? SELECTED_PIECE : "border-cc-line hover:border-cc-ink"
         )}
       >
