@@ -45,6 +45,12 @@ export function isTurn(v: unknown): v is TurnInfo {
   return !!v && typeof v === "object" && Array.isArray((v as TurnInfo).actors) && (v as TurnInfo).actors.every((a) => typeof a === "string");
 }
 
+export function isOutcome(v: unknown): v is GameOutcome {
+  if (!v || typeof v !== "object") return false;
+  const { reason, winnerIds } = v as GameOutcome;
+  return typeof reason === "string" && (winnerIds === undefined || (Array.isArray(winnerIds) && winnerIds.every((id) => typeof id === "string")));
+}
+
 /**
  * What a seat answers, per runtime src/orchestration/game-step.ts:483-503:
  * action-select takes {kind:"act", actionId} with actionId in `actions`, or
@@ -595,6 +601,8 @@ export function openSeat(opts: {
         undoSentFor = undefined;
         if (Array.isArray(d.messages)) state.messages.push(...d.messages);
         if ("turn" in d && isTurn(d.turn)) state.turn = d.turn;
+        // the match already ended: after a reload or a lost connection this is where the result arrives.
+        if (isOutcome(d.outcome)) state.outcome = d.outcome;
         state.connection = "open";
         retries = 0;
         state.retry = undefined;
@@ -628,8 +636,7 @@ export function openSeat(opts: {
         state.messages.push(msg.data);
         break;
       case "complete":
-        // session-manager.ts:99-103, broadcast. A sync carries no outcome, so
-        // this frame is the only place it arrives.
+        // session-manager.ts:99-103, broadcast once. A seat that was not connected then gets the outcome in its sync.
         state.outcome = msg.data;
         state.prompt = undefined;
         scheduleUpdate("complete");
