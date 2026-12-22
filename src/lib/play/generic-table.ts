@@ -10,7 +10,7 @@
 // comes from the spec's own text when it has some, else from the id. A piece the seat view does not hold is a back and is
 // never named. Presentation only: what can be played is still the server's list.
 
-import { countOf, isConcealed, partialOf, placeZones, slotsOf, unseenOf, visibleOf, type PlacedZone } from "@/lib/play/place";
+import { countOf, faceOf, isConcealed, partialOf, placeZones, slotsOf, unseenOf, visibleOf, type PlacedZone } from "@/lib/play/place";
 import { topCardOf, withTopChanges, type SeatFrame } from "@/lib/play/top-card";
 import { buildGrid, type GridModel } from "@/lib/play/grid";
 import { buildDeclaredGrids } from "@/lib/play/declared-grid";
@@ -132,7 +132,8 @@ export function pieceLines(
   title?: string
 ): string[] {
   const lines: string[] = [];
-  if (typeof piece.faceValue === "number") lines.push(`Face ${piece.faceValue}`);
+  const face = faceOf(piece);
+  if (face !== undefined) lines.push(`Face ${face}`);
   const props = piece.properties ?? {};
   const spec = display?.pieceTypes?.[piece.typeId];
   const keys = [...(spec?.order ?? []).filter((k) => k in props), ...Object.keys(props).filter((k) => !(spec?.order ?? []).includes(k))];
