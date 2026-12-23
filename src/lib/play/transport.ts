@@ -32,7 +32,7 @@ import type {
   StateChangeEvent,
   TurnInfo,
 } from "@chaincraft/protocol";
-import type { CreateSessionResponse, JoinSessionResponse, ListGamesResponse } from "@chaincraft/protocol/platform";
+import type { CreateSessionResponse, JoinSessionResponse, ListGamesResponse } from "@chaincraft/protocol/host";
 
 /**
  * The four player statuses.
