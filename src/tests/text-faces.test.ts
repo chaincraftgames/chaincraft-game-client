@@ -11,7 +11,7 @@ import { buildGenericTable } from "@/lib/play/generic-table";
 import { parseLayout } from "@/lib/play/layout";
 import { faceOf, isConcealed, pieceTitle, placeTable, plainPieceBrief } from "@/lib/play/place";
 import { propertiesOf } from "@/lib/play/properties";
-import type { ProjectedState } from "@chaincraft/protocol";
+import type { ProjectedState } from "@chaincraftgames/protocol";
 
 const die = (faceUp: boolean, faceValue?: number | string) => ({ typeId: "die", ownerId: "p1", faceUp, exhausted: false, properties: {}, ...(faceValue !== undefined && { faceValue }) });
 const ids = ["up", "down", "number", "name", "unread"];

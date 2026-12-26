@@ -11,7 +11,7 @@
 // Presentation only. Selecting a cell is a local selection; the action button the page already shows sends the move.
 
 import { isConcealed, pieceLines, pieceName, type GameDisplay } from "@/lib/play/generic-table";
-import type { InventoryData, IssuedPrompt, ProjectedGamepiece, ProjectedState } from "@chaincraft/protocol";
+import type { InventoryData, IssuedPrompt, ProjectedGamepiece, ProjectedState } from "@chaincraftgames/protocol";
 import { nameProperty } from "@/lib/play/piece-name";
 
 /** a piece of another inventory drawn on a declared grid's cell (the game says where it is by two numbers). */

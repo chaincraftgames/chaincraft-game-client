@@ -44,7 +44,7 @@ describe("the import scan", () => {
         "a.ts": [
           'import { readFile } from "node:fs/promises";',
           'import path from "path";',
-          'import type { T } from "@chaincraft/protocol";',
+          'import type { T } from "@chaincraftgames/protocol";',
           'export * from "zod";',
           'import "side-effect";',
           'const x = await import("node:crypto");',
@@ -59,7 +59,7 @@ describe("the import scan", () => {
     );
     expect(result.status).toBe(1);
     const specifiers = result.found.map((l) => /imports "(.+)"$/.exec(l)![1]).sort();
-    expect(specifiers).toEqual(["@chaincraft/protocol", "fs", "node:crypto", "node:fs/promises", "node:os", "path", "side-effect", "zod"].sort());
+    expect(specifiers).toEqual(["@chaincraftgames/protocol", "fs", "node:crypto", "node:fs/promises", "node:os", "path", "side-effect", "zod"].sort());
     expect(result.found.some((l) => l.includes("nested/b.ts"))).toBe(true);
   });
 

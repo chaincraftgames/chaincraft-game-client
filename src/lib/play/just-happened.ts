@@ -8,9 +8,9 @@
 // not in the events, so it is not said: where the events cannot tell two outcomes apart the caller sees the same lines
 // and the gap goes to the spec author or the engine, not into this file.
 
-import { REDACTED_PIECE_ID } from "@chaincraft/protocol";
+import { REDACTED_PIECE_ID } from "@chaincraftgames/protocol";
 import { pieceName, humanize, type GameDisplay } from "@/lib/play/generic-table";
-import type { ProjectedState, StateChangeEvent } from "@chaincraft/protocol";
+import type { ProjectedState, StateChangeEvent } from "@chaincraftgames/protocol";
 
 /** The pieceId the server sends for a piece this seat may not see (runtime state/projection.ts). */
 const MAX_LINES = 6;

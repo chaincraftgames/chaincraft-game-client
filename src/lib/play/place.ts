@@ -9,7 +9,7 @@
 
 import { layoutCardFaces, resolveStandardCard } from "@/lib/play/card-face";
 import type { PlayLayout } from "@/lib/play/layout";
-import type { PartialProjectedInventory, ProjectedInventory, ProjectedState } from "@chaincraft/protocol";
+import type { PartialProjectedInventory, ProjectedInventory, ProjectedState } from "@chaincraftgames/protocol";
 import { nameOf } from "@/lib/play/piece-name";
 
 export interface PlacedZone {

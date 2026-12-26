@@ -5,7 +5,7 @@
 // not know is never looked at. A frame of a type this client DOES know that is not shaped as the protocol says is a different
 // thing: that is reported as an error with the reason, and the frame is not used, so one bad frame cannot throw inside the page.
 
-import { PROTOCOL_VERSION } from "@chaincraft/protocol";
+import { PROTOCOL_VERSION } from "@chaincraftgames/protocol";
 
 /** The frame types this client reads. */
 export const KNOWN_FRAMES: ReadonlySet<string> = new Set([

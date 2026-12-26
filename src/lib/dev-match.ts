@@ -5,7 +5,7 @@
 // storage of its own (a new tab does not inherit the opener's sessionStorage when it is opened without an opener) and with only the one
 // seat its link names. Every token is added to the redaction list (redact.ts) the moment it is read or stored, so no report or log can hold one.
 
-import { buildLaunchUrl } from "@chaincraft/client-launch";
+import { buildLaunchUrl } from "@chaincraftgames/client-launch";
 
 import { addSecret } from "./play/redact";
 

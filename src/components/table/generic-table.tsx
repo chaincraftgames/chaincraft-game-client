@@ -17,7 +17,7 @@ import { resolveStandardCard, type StandardCardFaces } from "@/lib/play/card-fac
 import { squareCellText } from "@/lib/play/declared-grid";
 import type { SeatFrame } from "@/lib/play/top-card";
 import { useSelectionColor } from "@/lib/play/preferences";
-import type { IssuedPrompt, ProjectedState, TurnInfo } from "@chaincraft/protocol";
+import type { IssuedPrompt, ProjectedState, TurnInfo } from "@chaincraftgames/protocol";
 import { offeredPieceIds, pieceSummary, type GridCell } from "@/lib/play/grid";
 import { FACE_DOWN, FACE_DOWN_SELECTED, SELECTED_PIECE, faceDownSelectionStyle, selectionStyle } from "./table-parts";
 import { PieceActionStrip, type PiecePopup } from "./piece-actions";

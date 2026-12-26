@@ -1,5 +1,5 @@
 #!/bin/sh
-# Blocks a commit that breaks the browser-safe rule of @chaincraft/client-launch (no node: or dependency imports in src/).
+# Blocks a commit that breaks the browser-safe rule of @chaincraftgames/client-launch (no node: or dependency imports in src/).
 # Plain sh, grep and sed: no bun, node or PATH setup needed.
 set -e
 

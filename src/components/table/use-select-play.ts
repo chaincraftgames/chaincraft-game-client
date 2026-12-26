@@ -10,7 +10,7 @@
 import type { RefObject } from "react";
 
 import { planSelectPlay } from "@/lib/play/select-play";
-import type { IssuedPrompt } from "@chaincraft/protocol";
+import type { IssuedPrompt } from "@chaincraftgames/protocol";
 import type { PromptAnswer, Seat, SeatState } from "@/lib/play/transport";
 
 export function useSelectPlay(opts: {

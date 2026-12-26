@@ -6,7 +6,7 @@
 import type { Place } from "./generic-table";
 import type { PlayLayout } from "./layout";
 import { partialOf, slotsOf, type PlacedTable, type PlacedZone } from "./place";
-import type { ProjectedState } from "@chaincraft/protocol";
+import type { ProjectedState } from "@chaincraftgames/protocol";
 
 /** Every zone a placed table draws, in the order it draws them (region zones, then each player block's own zone). */
 export function placedZones(table: Pick<PlacedTable, "regions">): PlacedZone[] {

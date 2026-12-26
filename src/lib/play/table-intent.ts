@@ -25,8 +25,8 @@
 import type { LayoutTableAction, PlayLayout } from "@/lib/play/layout";
 import { slotsOf } from "@/lib/play/place";
 import { planPrompt } from "@/lib/play/prompt";
-import type { QueryResult } from "@chaincraft/protocol";
-import type { IssuedPrompt, ProjectedState } from "@chaincraft/protocol";
+import type { QueryResult } from "@chaincraftgames/protocol";
+import type { IssuedPrompt, ProjectedState } from "@chaincraftgames/protocol";
 import type { PromptAnswer } from "@/lib/play/transport";
 
 /** One table gesture: a piece type (any type when absent) and the action it starts. */

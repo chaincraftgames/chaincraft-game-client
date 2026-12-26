@@ -4,7 +4,7 @@ import { parseConfig } from "@/lib/config";
 import { buildGenericTable, outProperty, pieceLines, pieceName, type GameDisplay } from "@/lib/play/generic-table";
 import { nameOf, nameProperty } from "@/lib/play/piece-name";
 import { hiddenByConfig, isPlainValue, plainText } from "@/lib/play/technical";
-import type { ProjectedState } from "@chaincraft/protocol";
+import type { ProjectedState } from "@chaincraftgames/protocol";
 
 describe("piece names come from the config, never from a property's name", () => {
   const piece = { typeId: "card", properties: { name: "Ace", heroName: "Hero", title: "Queen", rank: 4 } };

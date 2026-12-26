@@ -5,7 +5,7 @@ import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 
-import { buildLaunchUrl, LAUNCH_CONTRACT_VERSIONS } from "@chaincraft/client-launch";
+import { buildLaunchUrl, LAUNCH_CONTRACT_VERSIONS } from "@chaincraftgames/client-launch";
 
 import { parseCliArgs, USAGE } from "#lib/args";
 import { startFakePlatform, type FakePlatform, type PlatformEvent } from "#lib/platform";

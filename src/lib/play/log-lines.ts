@@ -6,11 +6,11 @@
 // "unknown <field>" or "not sent"; nothing is guessed.
 // Every line is redacted again before it is returned.
 
-import { REDACTED_PIECE_ID } from "@chaincraft/protocol";
+import { REDACTED_PIECE_ID } from "@chaincraftgames/protocol";
 import type { LogEntry, LogKind, MatchLog, PieceContext } from "@/lib/play/log";
 import { numberRange, planPrompt, promptLabel } from "@/lib/play/prompt";
 import { redactString, redactValue, stripUrl } from "@/lib/play/redact";
-import type { IssuedPrompt } from "@chaincraft/protocol";
+import type { IssuedPrompt } from "@chaincraftgames/protocol";
 
 /** The pieceId the server sends for a piece this seat may not see (runtime state/projection.ts:552, 600). */
 

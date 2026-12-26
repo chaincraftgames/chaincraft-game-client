@@ -2,7 +2,7 @@
 // The client never invents a choice: it answers only with an
 // option the server offered, and sends nothing otherwise.
 
-import type { IssuedPrompt, RequestedInputType } from "@chaincraft/protocol";
+import type { IssuedPrompt, RequestedInputType } from "@chaincraftgames/protocol";
 
 /**
  * Input kinds the runtime lists choices for (runtime orchestration/options.ts:28-44).

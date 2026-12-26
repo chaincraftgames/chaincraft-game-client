@@ -7,8 +7,8 @@
 // retries; a failed or refused query only means the table offers no targets
 // for that view and Moves remains.
 
-import { MAX_PROMPT_RESPONSES, MAX_QUERIES } from "@chaincraft/protocol";
-import type { QueryRequest, QueryResponse, QueryResult } from "@chaincraft/protocol";
+import { MAX_PROMPT_RESPONSES, MAX_QUERIES } from "@chaincraftgames/protocol";
+import type { QueryRequest, QueryResponse, QueryResult } from "@chaincraftgames/protocol";
 import { type PromptAnswer } from "@/lib/play/transport";
 
 export type QueryOutcome =

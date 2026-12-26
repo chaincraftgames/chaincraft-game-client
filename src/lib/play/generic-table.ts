@@ -17,7 +17,7 @@ import { buildDeclaredGrids } from "@/lib/play/declared-grid";
 import type { GridDecls } from "@/lib/play/grid-decl";
 import { nameOf, nameProperty } from "@/lib/play/piece-name";
 import { hiddenByConfig, isPlainValue, plainText } from "@/lib/play/technical";
-import type { ProjectedState } from "@chaincraft/protocol";
+import type { ProjectedState } from "@chaincraftgames/protocol";
 
 /** What the spec supplies about presentation (the game's <id>.display.json); every part optional. */
 export interface GameDisplay {

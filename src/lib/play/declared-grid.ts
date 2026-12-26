@@ -14,7 +14,7 @@ import type { DrawnPiece, GridCell, GridModel } from "@/lib/play/grid";
 import { shownKeys, type Readable } from "@/lib/play/grid";
 import { slotsOf } from "@/lib/play/place";
 import type { GridDecl, GridDecls, GridSize } from "@/lib/play/grid-decl";
-import type { ProjectedState } from "@chaincraft/protocol";
+import type { ProjectedState } from "@chaincraftgames/protocol";
 import { nameProperty } from "@/lib/play/piece-name";
 
 export interface DeclaredGrids {

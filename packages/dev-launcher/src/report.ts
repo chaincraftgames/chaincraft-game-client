@@ -1,6 +1,6 @@
 // What the dev launcher prints: one line per contract event, the closing summary, and the manual checklist.
 
-import type { LaunchMode } from "@chaincraft/client-launch";
+import type { LaunchMode } from "@chaincraftgames/client-launch";
 
 import type { PlatformEvent } from "#lib/platform";
 

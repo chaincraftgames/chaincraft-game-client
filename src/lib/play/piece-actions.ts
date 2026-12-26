@@ -13,7 +13,7 @@
 import type { GameDisplay } from "@/lib/play/generic-table";
 import { planPrompt } from "@/lib/play/prompt";
 import { confirmLabel } from "@/lib/play/what-now";
-import type { IssuedPrompt, ProjectedState } from "@chaincraft/protocol";
+import type { IssuedPrompt, ProjectedState } from "@chaincraftgames/protocol";
 
 export interface PieceAction {
   key: string;

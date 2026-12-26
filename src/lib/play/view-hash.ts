@@ -16,7 +16,7 @@
 //
 // No imports beyond types: this file runs under bun test and in the browser.
 
-import type { IssuedPrompt, ProjectedState } from "@chaincraft/protocol";
+import type { IssuedPrompt, ProjectedState } from "@chaincraftgames/protocol";
 import type { PromptAnswer } from "./transport";
 
 /**

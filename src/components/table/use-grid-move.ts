@@ -14,7 +14,7 @@ import { buildDeclaredGrids } from "@/lib/play/declared-grid";
 import type { GameDisplay } from "@/lib/play/generic-table";
 import { GridMoveController, declaredMoveScope, declaredNote, gridMoveScope, positionCandidate, positionScope, readPositionNext, toPositionScope, type DropResult, type Preview } from "@/lib/play/grid-move";
 import { queryResponses, type QueryOutcome } from "@/lib/play/query";
-import type { IssuedPrompt, ProjectedState } from "@chaincraft/protocol";
+import type { IssuedPrompt, ProjectedState } from "@chaincraftgames/protocol";
 import type { PromptAnswer } from "@/lib/play/transport";
 import { actionLabel, confirmLabel } from "@/lib/play/what-now";
 

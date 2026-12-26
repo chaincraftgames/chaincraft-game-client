@@ -14,8 +14,8 @@
 // Never read: another seat's frames or view, the full game state, a discard seen earlier "that may have moved", or the rules of the game.
 
 import { countOf, isConcealed, partialOf } from "@/lib/play/place";
-import { REDACTED_PIECE_ID } from "@chaincraft/protocol";
-import type { ProjectedInventory, ProjectedState, StateChangeEvent } from "@chaincraft/protocol";
+import { REDACTED_PIECE_ID } from "@chaincraftgames/protocol";
+import type { ProjectedInventory, ProjectedState, StateChangeEvent } from "@chaincraftgames/protocol";
 
 export interface SeatFrame {
   seq: number;

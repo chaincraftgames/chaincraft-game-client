@@ -1,5 +1,5 @@
 // Runs after `bun install` (postinstall), the same as chaincraft-web's scripts/link-engine.ts. Bun installs a file: dependency as a
-// folder of per-file symlinks, and Turbopack can't read a symlinked package.json, so @chaincraft/protocol (game-server/packages/protocol,
+// folder of per-file symlinks, and Turbopack can't read a symlinked package.json, so @chaincraftgames/protocol (game-server/packages/protocol,
 // checked out next to this repo) would fail to resolve. Replace it with one directory link, as npm does.
 import { lstatSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import path from "node:path";

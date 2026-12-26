@@ -1,12 +1,12 @@
 // The launch contract (client-launch-contract.md): everything this client needs to start comes in its launch URL. Parsing, the contract's
-// types and fragment stripping come from @chaincraft/client-launch; this file adds what is this client's own choice: the refresh recovery
+// types and fragment stripping come from @chaincraftgames/client-launch; this file adds what is this client's own choice: the refresh recovery
 // below and adding the token and grant to the redaction list (redact.ts) the moment they are read.
 
-import { parseLaunch, stripFragment, type LaunchResult } from "@chaincraft/client-launch";
+import { parseLaunch, stripFragment, type LaunchResult } from "@chaincraftgames/client-launch";
 
 import { addSecret } from "./play/redact";
 
-export type { Launch, LaunchMode, LaunchProblem, LaunchResult } from "@chaincraft/client-launch";
+export type { Launch, LaunchMode, LaunchProblem, LaunchResult } from "@chaincraftgames/client-launch";
 
 // ---------------------------------------------------------------------------
 // Refresh recovery (best effort)

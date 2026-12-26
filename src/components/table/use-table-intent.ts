@@ -36,7 +36,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import type { PlayLayout } from "@/lib/play/layout";
 import { pieceTitle } from "@/lib/play/place";
 import { queryResponses, type QueryOutcome } from "@/lib/play/query";
-import type { QueryResult } from "@chaincraft/protocol";
+import type { QueryResult } from "@chaincraftgames/protocol";
 import { dragStatusFor, pickable, type DragStatus } from "@/lib/play/table-drag";
 import {
   nextStep,
@@ -56,7 +56,7 @@ import {
   type Target,
 } from "@/lib/play/table-intent";
 import { controlMove, controlStage, inputOptions, neededSequences, seqKey, type ControlStage, type InputOptions } from "@/lib/play/table-controls";
-import type { GameMessage, GameOutcome, IssuedPrompt, ProjectedState, TurnInfo } from "@chaincraft/protocol";
+import type { GameMessage, GameOutcome, IssuedPrompt, ProjectedState, TurnInfo } from "@chaincraftgames/protocol";
 import type { PromptAnswer, SeatState } from "@/lib/play/transport";
 import { normalizeSeat, viewHash } from "@/lib/play/view-hash";
 
