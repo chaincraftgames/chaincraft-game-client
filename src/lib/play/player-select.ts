@@ -5,7 +5,7 @@
 // click on a player is a local selection; the one action button the page shows under that player sends the answer
 // through the page's own answer path, exactly the option the prompt listed.
 
-import type { IssuedPrompt, ProjectedState } from "@chaincraft/protocol";
+import type { IssuedPrompt, ProjectedState } from "@chaincraftgames/protocol";
 
 /** The players this seat's open player-select prompt offers (only players the seat view holds), in the prompt's order. */
 export function playerChoices(prompt: IssuedPrompt | undefined, seat: string | undefined, view: ProjectedState | undefined): string[] {

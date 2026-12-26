@@ -79,7 +79,7 @@ Secrets go in the fragment (`#...`) because browsers never send the fragment to 
 2. Remove it right away with `history.replaceState`.
 3. Never put `token` or `grant` in logs, analytics, error reports or URLs it creates.
 
-The `@chaincraft/client-launch` package does the parsing for you: `parseLaunch` validates the parameters and the contract version, reads the fragment and reports the secrets through an `onSecret` callback so you can add them to your log redaction. `stripFragment` removes the fragment. You don't have to use it, but it is the reference implementation of this section.
+The `@chaincraftgames/client-launch` package does the parsing for you: `parseLaunch` validates the parameters and the contract version, reads the fragment and reports the secrets through an `onSecret` callback so you can add them to your log redaction. `stripFragment` removes the fragment. You don't have to use it, but it is the reference implementation of this section.
 
 ## 4. Reading config
 
@@ -92,7 +92,7 @@ GET <config>
 
 **Your client must work with no config.** A creator's first playtest always starts that way, so pick sensible defaults (e.g. an automatic layout).
 
-`getConfig` from `@chaincraft/client-launch` implements this request. It returns the body and `ETag`, or says there is no config, and never throws. It leaves the body opaque, so parsing and versioning stay with you. You pass the maximum body size.
+`getConfig` from `@chaincraftgames/client-launch` implements this request. It returns the body and `ETag`, or says there is no config, and never throws. It leaves the body opaque, so parsing and versioning stay with you. You pass the maximum body size.
 
 Config is pinned to the game version, so every session sees the config of the version it was created with. A new published version applies to new sessions only.
 
@@ -121,7 +121,7 @@ About the grant:
 - It is short-lived. **TBD:** the exact lifetime and whether it can be renewed without restarting the playtest.
 - Saving changes only the draft. Players see the change after the creator publishes.
 
-`saveConfig` from `@chaincraft/client-launch` sends this request and maps the response codes above to `unauthorized`, `forbidden`, `conflict`, `too-large` or `failed`. It never throws and never puts the grant in its result.
+`saveConfig` from `@chaincraftgames/client-launch` sends this request and maps the response codes above to `unauthorized`, `forbidden`, `conflict`, `too-large` or `failed`. It never throws and never puts the grant in its result.
 
 ### UX assets (TBD)
 
@@ -134,7 +134,7 @@ Connect with the `server`, `session`, `player` and `token` values:
 - **WebSocket:** `<server>/sessions/<session>/ws?playerId=<player>&playerToken=<token>`
 - **REST:** `<server>/sessions/<session>/...` with `Authorization: Bearer <token>`
 
-Message formats are defined by the `@chaincraft/protocol` package. Import every wire type from it rather than writing your own.
+Message formats are defined by the `@chaincraftgames/protocol` package. Import every wire type from it rather than writing your own.
 
 - The server sends its `PROTOCOL_VERSION` (an integer) in `sync.protocolVersion`. Compare it with the `PROTOCOL_VERSION` your client was built against. A mismatch means your client may misread messages.
 - `PROTOCOL_VERSION` changes only on breaking wire changes. New optional fields and new message types that clients may ignore don't change it, so ignore message types and fields you don't know.
@@ -181,7 +181,7 @@ For now, registering means an entry in ChainCraft's client registry (`clients.ts
 
 ## 10. Developing without the platform
 
-You don't need access to ChainCraft to build a client. `@chaincraft/dev-launcher` is a local stand-in for the platform. Start a game server, then run:
+You don't need access to ChainCraft to build a client. `@chaincraftgames/dev-launcher` is a local stand-in for the platform. Start a game server, then run:
 
 ```sh
 npx chaincraft-dev-launcher --client http://localhost:5173/play --game <gameId> --seats 2
@@ -190,7 +190,7 @@ npx chaincraft-dev-launcher --client http://localhost:5173/play --game <gameId> 
 It does the platform's side of this contract:
 
 - creates a session and seats the players on the game server;
-- builds a launch URL for each seat (with `buildLaunchUrl` from `@chaincraft/client-launch`) and opens your client from a local shell page, in one iframe per seat for `playtest` or as a link per seat for `play`;
+- builds a launch URL for each seat (with `buildLaunchUrl` from `@chaincraftgames/client-launch`) and opens your client from a local shell page, in one iframe per seat for `playtest` or as a link per seat for `play`;
 - serves `config` and accepts saves on `configSave`, with ETags and a random grant (`--config <file>` supplies a config, `--write` saves what your client sends back to that file);
 - logs what your client does: config fetched, save accepted or rejected, return used. It reports a contract violation, and exits with 1, if a token or grant shows up in a request's URL or `Referer`.
 

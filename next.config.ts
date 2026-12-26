@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 
 import { frameAncestors } from "./src/lib/frame-ancestors";
 
-// @chaincraft/protocol is a file: link to game-server/packages/protocol, expected next to this repo (README). Bun links it, so its real
+// @chaincraftgames/protocol is a file: link to game-server/packages/protocol, expected next to this repo (README). Bun links it, so its real
 // path is outside this folder, and Turbopack and file tracing need the parent folder as their root to follow the link.
 const workspaceRoot = path.resolve(import.meta.dirname, "..");
 

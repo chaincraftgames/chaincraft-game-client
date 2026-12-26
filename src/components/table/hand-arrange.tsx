@@ -19,7 +19,7 @@ import { humanize } from "@/lib/play/generic-table";
 import type { NameSource } from "@/lib/play/piece-name";
 import { isOwnHand, moveTo, orderPieces, sortIds, sortOptions } from "@/lib/play/hand-order";
 import { startHoldDrag, type HoldDragOptions } from "@/lib/play/touch-reorder";
-import type { ProjectedState } from "@chaincraft/protocol";
+import type { ProjectedState } from "@chaincraftgames/protocol";
 
 type Orders = Record<string, string[]>;
 const keyOf = (seat: string, inventory: string) => `${seat}|${inventory}`;

@@ -28,7 +28,7 @@ import {
   type IntegerListPlan,
 } from "@/lib/play/prompt";
 import { movesStatus } from "@/lib/play/table-controls";
-import type { GameMessage, GameOutcome, IssuedPrompt, ProjectedState, TurnInfo } from "@chaincraft/protocol";
+import type { GameMessage, GameOutcome, IssuedPrompt, ProjectedState, TurnInfo } from "@chaincraftgames/protocol";
 import type { PromptAnswer, SeatState } from "@/lib/play/transport";
 import { FallbackPanel } from "./table-parts";
 

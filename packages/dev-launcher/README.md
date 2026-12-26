@@ -1,4 +1,4 @@
-# @chaincraft/dev-launcher
+# @chaincraftgames/dev-launcher
 
 A local stand-in for the ChainCraft platform, for developing a game client without access to the platform. It does the platform's side of the client launch contract: it creates a session, seats the players, serves and accepts the client config, and opens a playtest shell with your client in one frame per seat, as the platform's playtest does.
 

@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "@chaincraft/client-launch",
+      "name": "@chaincraftgames/client-launch",
       "devDependencies": {
         "@types/node": "^22.19.7",
         "bun-types": "^1.3.6",

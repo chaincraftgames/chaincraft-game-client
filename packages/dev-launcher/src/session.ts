@@ -1,6 +1,6 @@
 // Creates a session and seats the players on the game server, the way the platform does.
 
-import type { CreateSessionResponse, JoinSessionRequest, JoinSessionResponse } from "@chaincraft/protocol/host";
+import type { CreateSessionResponse, JoinSessionRequest, JoinSessionResponse } from "@chaincraftgames/protocol/host";
 
 export interface Seat {
   player: string;

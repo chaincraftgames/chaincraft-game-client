@@ -6,7 +6,7 @@ import { resolveStandardCard, type StandardCardFaces } from "./card-face";
 import { pieceLines, pieceName, type GameDisplay } from "./generic-table";
 import type { PlayLayout } from "./layout";
 import { HIDDEN_CARD, isConcealed, pieceTitle } from "./place";
-import type { ProjectedState } from "@chaincraft/protocol";
+import type { ProjectedState } from "@chaincraftgames/protocol";
 
 export interface NameContext {
   layout: PlayLayout | null;

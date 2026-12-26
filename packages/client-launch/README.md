@@ -1,13 +1,13 @@
-# @chaincraft/client-launch
+# @chaincraftgames/client-launch
 
 Client side of the ChainCraft client launch contract. Use it to read the launch URL ChainCraft opens your client with, and to load and save the client config.
 
-The contract itself is [client-launch-contract.md](../../docs/client-launch-contract.md). For wire types (messages, REST), install `@chaincraft/protocol` separately; this package does not re-export it. To run your client locally without the platform, use `@chaincraft/dev-launcher`.
+The contract itself is [client-launch-contract.md](../../docs/client-launch-contract.md). For wire types (messages, REST), install `@chaincraftgames/protocol` separately; this package does not re-export it. To run your client locally without the platform, use `@chaincraftgames/dev-launcher`.
 
 ## Install
 
 ```sh
-npm install @chaincraft/client-launch
+npm install @chaincraftgames/client-launch
 ```
 
 The main entry is browser-safe and has no runtime dependencies.
@@ -15,7 +15,7 @@ The main entry is browser-safe and has no runtime dependencies.
 ## Read the launch URL
 
 ```ts
-import { parseLaunch, stripFragment } from "@chaincraft/client-launch";
+import { parseLaunch, stripFragment } from "@chaincraftgames/client-launch";
 
 const result = parseLaunch(location.search, location.hash, {
   onSecret: (secret) => redactor.add(secret),
@@ -36,7 +36,7 @@ if (result.ok) {
 The config is opaque to this package; you parse and version it.
 
 ```ts
-import { getConfig, saveConfig } from "@chaincraft/client-launch";
+import { getConfig, saveConfig } from "@chaincraftgames/client-launch";
 
 const loaded = await getConfig(launch.config, { maxBytes: 256 * 1024 });
 if (loaded.status === "loaded") applyConfig(loaded.body);

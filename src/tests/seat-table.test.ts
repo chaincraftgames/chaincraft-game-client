@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { Board } from "@/components/table/board";
 import { GenericTableView } from "@/components/table/generic-table";
 import { StripSlotProvider } from "@/components/table/strip-slot";
-import { parseLaunch } from "@chaincraft/client-launch";
+import { parseLaunch } from "@chaincraftgames/client-launch";
 
 import { clearMatch, DEV_MATCH_KEY, launchUrlFor, loadMatch, saveMatch, type DevMatch, type DevStorage } from "@/lib/dev-match";
 import { keepToken, readStoredToken, tokenKey } from "@/lib/launch";
@@ -18,7 +18,7 @@ import { parseLayout } from "@/lib/play/layout";
 import { placeTable } from "@/lib/play/place";
 import { propertiesOf, selectedName } from "@/lib/play/properties";
 import { redactString, REDACTED } from "@/lib/play/redact";
-import type { IssuedPrompt, ProjectedState } from "@chaincraft/protocol";
+import type { IssuedPrompt, ProjectedState } from "@chaincraftgames/protocol";
 import type { SeatState } from "@/lib/play/transport";
 
 // ---------------------------------------------------------------------------

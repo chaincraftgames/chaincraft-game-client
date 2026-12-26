@@ -60,7 +60,7 @@ Run `bun test src` (about 150 tests, under a second).
 
 - **Contract compliance:** `launch.ts` (parameters, versions, fragment), `config.ts` (statuses, size), `next.config.ts` and `src/lib/frame-ancestors.ts` (framing), `match.tsx` (`return`), `transport.ts` (sync, `complete`, reconnect).
 - **Hidden information:** `isConcealed` (place.ts:152) and `HIDDEN_CARD` in `place.ts`, `handles.ts` (opaque DOM handles), then every place that names or marks a piece: `pieceTitle`, `selectedName`, the option labels in `moves.tsx` and `table-choices.ts`, `data-piece` in `board.tsx` and `generic-table.tsx`, and `learnPieces` in `log.ts`. `hidden.test.ts` is the checklist. The config never overrides concealment.
-- **Protocol use:** every wire type is imported from `@chaincraft/protocol`. `transport.ts` is the only file that touches the socket and the only one that calls the server over REST (its `request` helper; `query.ts` uses it for the read-only query, and the test page uses it to create and join matches). The one other network call is the config GET in `config.ts`.
+- **Protocol use:** every wire type is imported from `@chaincraftgames/protocol`. `transport.ts` is the only file that touches the socket and the only one that calls the server over REST (its `request` helper; `query.ts` uses it for the read-only query, and the test page uses it to create and join matches). The one other network call is the config GET in `config.ts`.
 - **Security and privacy:** `redact.ts` (secrets out of logs and reports), `launch.ts` (token), `next.config.ts` (Referrer-Policy and frame-ancestors).
 - **No game knowledge in the client:** `technical.ts`, `piece-name.ts`, `generic-table.ts`. Search the code for property or zone names; there should be none.
 
@@ -94,7 +94,7 @@ Where to look live: `/dev`, start Go Fish (it uses the example layout) and any g
 - Re-sync is close and reopen (the server has no sync request).
 - A duplicated browser tab with a stored token plays the same seat twice. Nothing is restricted yet.
 - Launch and token handling (`launch.ts`, `launchUrlFor`) is moving to the launcher package on main, so it is left as it was in this PR: the stored token is not yet cleared when a match completes, and its comments still say the token stays in memory.
-- `@chaincraft/protocol` is a `file:` link to `../game-server/packages/protocol`, so the repo does not build on its own until the package is published.
+- `@chaincraftgames/protocol` is a `file:` link to `../game-server/packages/protocol`, so the repo does not build on its own until the package is published.
 - The test page's default engine address and the `frame-ancestors` origin list (the contract's TBD) are placeholders.
 - The `fromPlayer` check, the `promptId === undefined` branches and the handling of string REST error bodies stay until the protocol changes that make them unnecessary.
 
@@ -103,7 +103,7 @@ Where to look live: `/dev`, start Go Fish (it uses the example layout) and any g
 What worked from a fresh clone with no `.dev` folder, and what it needs that is not in this repo:
 
 - `bun install --frozen-lockfile` (no lockfile change), then `bun run test`, `bun run typecheck`, `bun run lint` and `bun run build` all pass. A production build answers 404 for `/dev` and `/api/dev/*`, 200 for `/play`, and sends `Referrer-Policy: no-referrer` and `frame-ancestors 'self'`.
-- Needs a sibling `../game-server` checkout with its `@chaincraft/protocol` package built (the first step of its `npm run build`). Without it `bun install` cannot link the package.
+- Needs a sibling `../game-server` checkout with its `@chaincraftgames/protocol` package built (the first step of its `npm run build`). Without it `bun install` cannot link the package.
 - A game server to play against. The game-server repo's own build needs `../game-builder` (the `gamedef` and `compiler` packages) and `../chaincraft-runtime` checked out and built first (without them `tsc` fails with TS2307). Its `games/` folder is a symlink into `../game-builder/packages/gamedef/examples`, so the example games (Go Fish and others) come from game-builder, not from game-server. Any folder of `.yaml` game files works as `GAMES_DIR`.
 - The test page's default engine address is `http://127.0.0.1:3790` and `bun run dev` is fixed to port 3700. For other ports, start the client with `./node_modules/.bin/next dev --port <n> --hostname 127.0.0.1`, start the engine with `CLIENT_ORIGINS=http://127.0.0.1:<n>` and `PORT=<engine port>` (give `PORT` to `scripts/dev-engine.sh stop` too, or it checks port 3790), and type the engine address under **Advanced** on the test page, then press **Load games**.
 - Go Fish with its committed example layout, and a game with no layout (automatic table), both played from a clean clone this way.

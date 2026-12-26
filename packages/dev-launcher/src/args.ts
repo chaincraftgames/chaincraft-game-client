@@ -2,7 +2,7 @@
 
 import { parseArgs } from "node:util";
 
-import { serverBase, webUrl, type LaunchMode } from "@chaincraft/client-launch";
+import { serverBase, webUrl, type LaunchMode } from "@chaincraftgames/client-launch";
 
 export interface CliOptions {
   client: string;

@@ -27,7 +27,7 @@ import {
   type PlacedZone,
   type StatsRow,
 } from "@/lib/play/place";
-import type { ProjectedState } from "@chaincraft/protocol";
+import type { ProjectedState } from "@chaincraftgames/protocol";
 import { ClassBorder } from "./class-border";
 import { useSelectionColor } from "@/lib/play/preferences";
 import { layoutCardFaces, resolveStandardCard } from "@/lib/play/card-face";

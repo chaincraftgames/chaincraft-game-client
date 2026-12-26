@@ -16,9 +16,9 @@ import type { GridAnswers, GridDecls } from "@/lib/play/grid-decl";
 import type { GridModel } from "@/lib/play/grid";
 import { placeZones } from "@/lib/play/place";
 import type { QueryOutcome } from "@/lib/play/query";
-import { MAX_QUERIES } from "@chaincraft/protocol";
-import type { QueryResult } from "@chaincraft/protocol";
-import type { IssuedPrompt, ProjectedState } from "@chaincraft/protocol";
+import { MAX_QUERIES } from "@chaincraftgames/protocol";
+import type { QueryResult } from "@chaincraftgames/protocol";
+import type { IssuedPrompt, ProjectedState } from "@chaincraftgames/protocol";
 import type { PromptAnswer } from "@/lib/play/transport";
 import { canonicalJson } from "@/lib/play/view-hash";
 

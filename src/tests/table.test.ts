@@ -11,7 +11,7 @@ import { readPlayerCount } from "@/lib/dev-games";
 import { checkLayout, parseLayout } from "@/lib/play/layout";
 import { placeTable } from "@/lib/play/place";
 import { dropAnswers, dropScope, readDropPreview } from "@/lib/play/piece-drop";
-import type { ProjectedState, IssuedPrompt } from "@chaincraft/protocol";
+import type { ProjectedState, IssuedPrompt } from "@chaincraftgames/protocol";
 import type { QueryOutcome } from "@/lib/play/query";
 
 const CONFIG = { format: "chaincraft-client-config", version: 1 };

@@ -6,7 +6,7 @@ import type { DeclaredGrids } from "@/lib/play/declared-grid";
 import { humanize, type GameDisplay } from "@/lib/play/generic-table";
 import { slotsOf } from "@/lib/play/place";
 import { planPrompt, promptLabel } from "@/lib/play/prompt";
-import type { IssuedPrompt, ProjectedState } from "@chaincraft/protocol";
+import type { IssuedPrompt, ProjectedState } from "@chaincraftgames/protocol";
 
 /** An action's button text: the spec's label when it has one, else the id (the engine sends ids only). */
 export function actionLabel(display: GameDisplay | null | undefined, id: string): string {

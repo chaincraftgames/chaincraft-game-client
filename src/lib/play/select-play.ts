@@ -10,7 +10,7 @@
 // (src/lib/play/table-intent.ts).
 
 import { planPrompt, promptLabel } from "@/lib/play/prompt";
-import type { IssuedPrompt } from "@chaincraft/protocol";
+import type { IssuedPrompt } from "@chaincraftgames/protocol";
 
 export type SelectPlay =
   /** The open prompt lists this piece: answer it with the piece's id. */

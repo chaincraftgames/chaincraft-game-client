@@ -12,7 +12,7 @@
 import type { PlayLayout } from "@/lib/play/layout";
 import { controlStage } from "@/lib/play/table-controls";
 import { passLabel, planPrompt } from "@/lib/play/prompt";
-import type { IssuedPrompt } from "@chaincraft/protocol";
+import type { IssuedPrompt } from "@chaincraftgames/protocol";
 import type { PromptAnswer } from "@/lib/play/transport";
 
 /** "About 6 options or fewer". */

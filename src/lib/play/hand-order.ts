@@ -6,7 +6,7 @@
 // properties the seat view itself shows for the pieces in the hand.
 
 import { slotsOf } from "@/lib/play/place";
-import type { ProjectedState } from "@chaincraft/protocol";
+import type { ProjectedState } from "@chaincraftgames/protocol";
 import { nameProperty, type NameSource } from "@/lib/play/piece-name";
 
 /** The ids in the seat's preferred order: preferred ids still present first, then every other id in its own order. */

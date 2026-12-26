@@ -10,7 +10,7 @@
 // The tap, the Confirm button and the Moves panel stay exactly as they were.
 
 import type { QueryOutcome } from "@/lib/play/query";
-import type { IssuedPrompt, ProjectedState } from "@chaincraft/protocol";
+import type { IssuedPrompt, ProjectedState } from "@chaincraftgames/protocol";
 import type { PromptAnswer } from "@/lib/play/transport";
 
 /** What a lifted card can be dropped on, from the engine's answer. */

@@ -10,7 +10,7 @@
 // unhighlighted one, a drop while legality is still being checked or after
 // it went stale, a seat switch, or the seat losing its turn.
 
-import type { ProjectedState } from "@chaincraft/protocol";
+import type { ProjectedState } from "@chaincraftgames/protocol";
 import { inPlacedZone, isTablePiece, targetKey, type Armed, type Target, type TableEntry } from "./table-intent";
 
 /** dnd-kit ids: a draggable piece, and a droppable target (its targetKey). */

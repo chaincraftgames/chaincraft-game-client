@@ -11,10 +11,10 @@
 
 import type { LayoutPromptControl } from "@/lib/play/layout";
 import { planPrompt } from "@/lib/play/prompt";
-import { MAX_QUERIES } from "@chaincraft/protocol";
-import type { QueryResult } from "@chaincraft/protocol";
+import { MAX_QUERIES } from "@chaincraftgames/protocol";
+import type { QueryResult } from "@chaincraftgames/protocol";
 import type { Move } from "@/lib/play/table-intent";
-import type { IssuedPrompt } from "@chaincraft/protocol";
+import type { IssuedPrompt } from "@chaincraftgames/protocol";
 import type { PromptAnswer } from "@/lib/play/transport";
 
 /** Inputs a control may have and still be answered from the table (deeper ones stay in Moves). */

@@ -13,7 +13,7 @@ import type { GameDisplay } from "@/lib/play/generic-table";
 import { planTableChoices } from "@/lib/play/table-choices";
 import { playerChoices } from "@/lib/play/player-select";
 import { actionDescription, actionLabel, promptText } from "@/lib/play/what-now";
-import type { IssuedPrompt, ProjectedState } from "@chaincraft/protocol";
+import type { IssuedPrompt, ProjectedState } from "@chaincraftgames/protocol";
 import type { PromptAnswer } from "@/lib/play/transport";
 import type { GridDecls } from "@/lib/play/grid-decl";
 import { optionLabels } from "./moves";

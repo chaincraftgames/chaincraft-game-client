@@ -21,7 +21,7 @@
 // key (another match or seat) clears every marker and the baseline.
 
 import type { PlayLayout } from "@/lib/play/layout";
-import type { StateChangeEvent } from "@chaincraft/protocol";
+import type { StateChangeEvent } from "@chaincraftgames/protocol";
 
 /** How long one marker stays on its portrait. */
 export const LIFE_MARKER_MS = 3500;

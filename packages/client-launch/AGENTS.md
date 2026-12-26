@@ -4,7 +4,7 @@ This package implements the ChainCraft client launch contract (`docs/client-laun
 
 - Never change it to suit the reference client. Contract changes start in the contract doc.
 - Browser-safe: no `node:` imports anywhere in `src/`.
-- No runtime dependencies. Never depend on or re-export `@chaincraft/protocol`.
+- No runtime dependencies. Never depend on or re-export `@chaincraftgames/protocol`.
 - The local platform stand-in lives in `../dev-launcher`, not here.
 
 ## Setup

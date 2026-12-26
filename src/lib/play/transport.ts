@@ -1,4 +1,4 @@
-// Play client transport: the game server's REST and WebSocket protocol, typed by @chaincraft/protocol (client-launch-contract.md section 6).
+// Play client transport: the game server's REST and WebSocket protocol, typed by @chaincraftgames/protocol (client-launch-contract.md section 6).
 //
 // The server's address is never decided here: every call takes the `server` value of the launch URL (src/lib/launch.ts).
 //
@@ -14,11 +14,11 @@
 // and again at once when the page is shown or the browser comes back online. A close the server makes on purpose because the seat is not
 // valid (code 1008, or an unauthorized / player-not-joined / session-not-found error) is final: the transport stops and says so.
 //
-// The wire types are @chaincraft/protocol's (game-server/packages/protocol): nothing here copies them. What stays in this file is the
+// The wire types are @chaincraftgames/protocol's (game-server/packages/protocol): nothing here copies them. What stays in this file is the
 // client's own: seat state, the transport events the play log reads, and the answer helper types.
 // Only `import type` and the protocol's constants are used, so this file still loads under plain Node (type stripping) for tests.
 
-import { MAX_PROMPT_RESPONSES, PROTOCOL_VERSION } from "@chaincraft/protocol";
+import { MAX_PROMPT_RESPONSES, PROTOCOL_VERSION } from "@chaincraftgames/protocol";
 import { checkFrame, checkProtocolVersion, mismatchText } from "@/lib/play/frames";
 import type {
   ClientMessage,
@@ -31,8 +31,8 @@ import type {
   ServerMessage,
   StateChangeEvent,
   TurnInfo,
-} from "@chaincraft/protocol";
-import type { CreateSessionResponse, JoinSessionResponse, ListGamesResponse } from "@chaincraft/protocol/host";
+} from "@chaincraftgames/protocol";
+import type { CreateSessionResponse, JoinSessionResponse, ListGamesResponse } from "@chaincraftgames/protocol/host";
 
 /**
  * The four player statuses.

@@ -13,6 +13,6 @@ done)
 
 if [ -n "$bad" ]; then
   echo "$bad" >&2
-  echo "@chaincraft/client-launch must stay browser-safe: src/ may import only its own modules (no node:, no builtins, no dependencies)." >&2
+  echo "@chaincraftgames/client-launch must stay browser-safe: src/ may import only its own modules (no node:, no builtins, no dependencies)." >&2
   exit 1
 fi

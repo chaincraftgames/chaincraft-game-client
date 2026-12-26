@@ -12,7 +12,7 @@ Launch contract: **version 1** (`client-launch-contract.md`, draft v1). Any othe
 
 ## Run it
 
-Needs [bun](https://bun.sh) and Node 20+, and the game-server repo checked out **next to this one** (`../game-server`, with `packages/protocol` built: `cd ../game-server && npm install && npm run build`). For now the client takes its wire types from there: `@chaincraft/protocol` is a `file:../game-server/packages/protocol` dependency, the same way chaincraft-web takes its engine packages. `bun install` links it (`scripts/link-protocol.ts`, which turns bun's per-file symlinks into one directory link that Next.js can read), and `next.config.ts` sets the parent folder as the Turbopack root so it can follow the link. After the protocol changes, rebuild it in game-server; no reinstall is needed. Restart `bun run dev` when you change `next.config.ts`.
+Needs [bun](https://bun.sh) and Node 20+, and the game-server repo checked out **next to this one** (`../game-server`, with `packages/protocol` built: `cd ../game-server && npm install && npm run build`). For now the client takes its wire types from there: `@chaincraftgames/protocol` is a `file:../game-server/packages/protocol` dependency, the same way chaincraft-web takes its engine packages. `bun install` links it (`scripts/link-protocol.ts`, which turns bun's per-file symlinks into one directory link that Next.js can read), and `next.config.ts` sets the parent folder as the Turbopack root so it can follow the link. After the protocol changes, rebuild it in game-server; no reinstall is needed. Restart `bun run dev` when you change `next.config.ts`.
 
 ```bash
 bun install
@@ -64,7 +64,7 @@ bun run build
 | --- | --- |
 | Launch URL parsing, fragment stripping, token handling | `src/lib/launch.ts` |
 | Config loading (`config` URL: 200 loads, 204 or anything else means none) | `src/lib/config.ts`, format in `docs/CONFIG_FORMAT.md` |
-| Server connection, reconnect with backoff, "seat no longer valid" (every wire type is imported from `@chaincraft/protocol`; none is copied here) | `src/lib/play/transport.ts` |
+| Server connection, reconnect with backoff, "seat no longer valid" (every wire type is imported from `@chaincraftgames/protocol`; none is copied here) | `src/lib/play/transport.ts` |
 | Credential removal for anything logged or reported | `src/lib/play/redact.ts` |
 | The page (launch handling only) | `src/app/play/page.tsx`, `src/components/play/match.tsx` |
 | One seat's table (shared by `/play` and the test page) | `src/components/play/seat-table.tsx`, `seat-chrome.tsx` |

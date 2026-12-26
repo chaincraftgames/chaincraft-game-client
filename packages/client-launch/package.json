@@ -1,5 +1,5 @@
 {
-  "name": "@chaincraft/client-launch",
+  "name": "@chaincraftgames/client-launch",
   "version": "0.1.0",
   "description": "Client side of the ChainCraft client launch contract: launch URL parsing and building, and the config client",
   "license": "Apache-2.0",

@@ -1,7 +1,7 @@
 // Stacks from a zone's pieces, drawn only where the layout's zone says groupBy. Pure.
 // The engine decides what is in the zone; this only partitions what the seat view shows by one visible piece property.
 
-import type { ProjectedState } from "@chaincraft/protocol";
+import type { ProjectedState } from "@chaincraftgames/protocol";
 
 export interface PieceGroup {
   /** The property's value as the view shows it; undefined for a piece whose view lacks it (its own stack). */

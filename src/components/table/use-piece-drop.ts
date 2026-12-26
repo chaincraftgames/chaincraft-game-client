@@ -8,7 +8,7 @@ import { useEffect, useMemo, useReducer, useRef } from "react";
 
 import { dropAnswers, dropScope, readDropPreview, type DropPreview } from "@/lib/play/piece-drop";
 import { queryResponses, type QueryOutcome } from "@/lib/play/query";
-import type { IssuedPrompt, ProjectedState } from "@chaincraft/protocol";
+import type { IssuedPrompt, ProjectedState } from "@chaincraftgames/protocol";
 import type { PromptAnswer } from "@/lib/play/transport";
 
 export interface PieceDrop {

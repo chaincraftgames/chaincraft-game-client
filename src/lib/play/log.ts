@@ -13,7 +13,7 @@
 
 import { promptLabel } from "@/lib/play/prompt";
 import { redactValue } from "@/lib/play/redact";
-import type { IssuedPrompt, ProjectedState, ServerMessage } from "@chaincraft/protocol";
+import type { IssuedPrompt, ProjectedState, ServerMessage } from "@chaincraftgames/protocol";
 import type { TransportEvent } from "@/lib/play/transport";
 import { nameOf, type NameSource } from "@/lib/play/piece-name";
 import { isConcealed } from "@/lib/play/place";

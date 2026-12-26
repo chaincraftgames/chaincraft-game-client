@@ -1,6 +1,6 @@
 // The playtest shell page: one iframe per seat (as chaincraft-web's playtest does) and a live event log.
 
-import type { LaunchMode } from "@chaincraft/client-launch";
+import type { LaunchMode } from "@chaincraftgames/client-launch";
 
 export interface ShellSeat {
   label: string;

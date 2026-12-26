@@ -14,7 +14,7 @@ import { createLog, recordFrame } from "@/lib/play/log";
 import { copyLog, logLines } from "@/lib/play/log-lines";
 import { placeTable, pieceTitle } from "@/lib/play/place";
 import { propertiesOf, selectedName } from "@/lib/play/properties";
-import type { ProjectedState, ServerMessage } from "@chaincraft/protocol";
+import type { ProjectedState, ServerMessage } from "@chaincraftgames/protocol";
 
 // Two ways a seat can fail to read a piece, both of which the table must draw as a back.
 const OMITTED = "queen-of-spades-77"; // the seat view lists it in a zone but holds no piece for it

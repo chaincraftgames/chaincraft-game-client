@@ -62,7 +62,7 @@ import {
   type DragStatus,
 } from "@/lib/play/table-drag";
 import type { Target } from "@/lib/play/table-intent";
-import type { ProjectedState } from "@chaincraft/protocol";
+import type { ProjectedState } from "@chaincraftgames/protocol";
 
 /** What the page gives the Board for drag. Absent: no drag, the table clicks as before. */
 export interface TableDrag {
