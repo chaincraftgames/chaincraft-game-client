@@ -240,6 +240,8 @@ function lifecycleLine(d: Obj): string {
       }
       return parts.join(" · ");
     }
+    case "aborted":
+      return `Match stopped by the server · reason: ${formatValue(d.reason)} · no result`;
     default:
       return `lifecycle: ${formatValue(d)}`;
   }
@@ -274,6 +276,8 @@ function receivedLine(d: Obj): string {
       return `Received message seq ${formatValue(d.seq)}`;
     case "complete":
       return "Received complete";
+    case "aborted":
+      return "Received aborted";
     case "player-status-update":
       return `Received player-status-update: ${formatValue(d.id)} ${formatValue(d.status)}`;
     case "error":

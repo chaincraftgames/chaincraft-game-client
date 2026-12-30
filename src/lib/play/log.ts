@@ -259,6 +259,12 @@ function recordOutcome(log: MatchLog, outcome: unknown): void {
   addEntry(log, "lifecycle", { event: "complete", outcome }, log.matchId ? `complete:${log.matchId}` : undefined);
 }
 
+function recordAbort(log: MatchLog, reason: unknown): void {
+  if (log.over) return;
+  log.over = true;
+  addEntry(log, "lifecycle", { event: "aborted", reason }, log.matchId ? `aborted:${log.matchId}` : undefined);
+}
+
 export function recordFrame(log: MatchLog, frame: ServerMessage): void {
   const type = (frame as { type?: unknown })?.type;
   switch (frame.type) {
@@ -288,6 +294,7 @@ export function recordFrame(log: MatchLog, frame: ServerMessage): void {
       if (prompt) showPrompt(log, prompt, "sync");
       else log.prompt = undefined;
       if (d.outcome) recordOutcome(log, d.outcome);
+      if (d.aborted) recordAbort(log, d.aborted.reason);
       return;
     }
     case "prompt": {
@@ -323,6 +330,11 @@ export function recordFrame(log: MatchLog, frame: ServerMessage): void {
     case "complete":
       addEntry(log, "received", { frame: "complete" });
       recordOutcome(log, frame.data);
+      log.prompt = undefined;
+      return;
+    case "aborted":
+      addEntry(log, "received", { frame: "aborted" });
+      recordAbort(log, frame.data?.reason);
       log.prompt = undefined;
       return;
     case "player-status-update":
