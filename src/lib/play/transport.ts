@@ -21,6 +21,7 @@
 import { MAX_PROMPT_RESPONSES, PROTOCOL_VERSION } from "@chaincraftgames/protocol";
 import { checkFrame, checkProtocolVersion, mismatchText } from "@/lib/play/frames";
 import type {
+  AbortInfo,
   ClientMessage,
   ErrorPayload,
   GameMessage,
@@ -229,6 +230,8 @@ export interface SeatState {
    * is offered, and this text says the match cannot continue.
    */
   stopped?: string;
+  /** The server stopped the game with no result; `stopped` is set with it. */
+  aborted?: AbortInfo;
   /** one-line notice for this seat, e.g. its action was forfeited. Cleared by its next answer. */
   notice?: string;
   /**
@@ -352,6 +355,7 @@ const SETTLE_MS = 250;
 export const SETTLE_QUIET_MS = QUIET_MS;
 /** The close reason this transport gives its own deliberate re-sync closes. */
 export const RESYNC_CLOSE_REASON = "chaincraft-play re-sync";
+const ABORTED_TEXT = "The game was stopped by a server error. There is no result.";
 
 export function openSeat(opts: {
   sessionId: string;
@@ -517,6 +521,12 @@ export function openSeat(opts: {
     if (socket && socket.readyState !== WebSocket.CLOSED) socket.close(1000);
   }
 
+  function abortMatch(info: AbortInfo) {
+    state.aborted = info;
+    state.turn = undefined;
+    stopMatch(ABORTED_TEXT);
+  }
+
   /**
    * ws.ts error frames (game-server 3a8e865). The re-sync
    * here is the only one the server supports: close this socket and
@@ -540,6 +550,9 @@ export function openSeat(opts: {
         state.errors.push(`${data.code}: ${data.message}`);
         return;
       }
+      case "session-aborted":
+        abortMatch({ reason: "internal-error" });
+        return;
       case "stale-prompt": {
         // No details: the prompt meant is the one this seat last answered.
         if (staleFor !== undefined && staleFor === lastSentFor) {
@@ -585,6 +598,11 @@ export function openSeat(opts: {
           // a different protocol version may mean frames are misread: stop here, as for an internal error.
           stopMatch(mismatchText(version.server));
           state.errors.push(mismatchText(version.server));
+          break;
+        }
+        if (d.aborted) {
+          if (Array.isArray(d.messages)) state.messages.push(...d.messages);
+          abortMatch(d.aborted);
           break;
         }
         if ("gameState" in d && d.gameState) {
@@ -640,6 +658,9 @@ export function openSeat(opts: {
         state.outcome = msg.data;
         state.prompt = undefined;
         scheduleUpdate("complete");
+        break;
+      case "aborted":
+        abortMatch(msg.data);
         break;
       case "player-status-update":
         // session-manager.ts:217-223 and 249-255, broadcast.

@@ -254,6 +254,7 @@ export function SeatTable({ session, player, server, token, config, conn, detail
           <Panel role="alert" className="border-cc-orange">
             <p className="font-bold">The match stopped</p>
             <p>{state.stopped}</p>
+            {returnHref && <ReturnLink href={returnHref} />}
           </Panel>
         )}
 
@@ -261,7 +262,7 @@ export function SeatTable({ session, player, server, token, config, conn, detail
           <Panel>
             <p>Connecting…</p>
           </Panel>
-        ) : !state.started || !view ? (
+        ) : state.stopped && !view ? null : !state.started || !view ? (
           <Panel className="flex flex-col gap-2" data-waiting>
             <p className="font-bold">Waiting for the match to start</p>
             <ul className="text-[length:var(--cc-fs-small)]">
@@ -334,7 +335,7 @@ export function SeatTable({ session, player, server, token, config, conn, detail
                   ) : (
                     <>
                       <p className="font-bold" data-turn-line>
-                        {status.turn ?? "Waiting"}
+                        {state.stopped ? "Game stopped" : (status.turn ?? "Waiting")}
                       </p>
                       {holdsNow && state.prompt && !busy && <p data-what-now-line>{whatNow(state.prompt, display, view)}</p>}
                     </>

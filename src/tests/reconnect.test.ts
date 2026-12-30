@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { PROTOCOL_VERSION } from "@chaincraftgames/protocol";
 
 import { createLog, recordFrame } from "@/lib/play/log";
 import { openSeat, POLICY_CLOSE_CODE, RETRY_DELAYS_MS, retryDelay, SEAT_GONE_CODES, type Seat, type SeatState } from "@/lib/play/transport";
@@ -149,7 +150,7 @@ describe("the seat connection", () => {
 });
 
 describe("a match that ended while this seat was not connected", () => {
-  const sync = (extra: Record<string, unknown>) => ({ type: "sync", data: { protocolVersion: 1, messages: [], stateChangeSeq: 0, messageSeq: 0, ...extra } });
+  const sync = (extra: Record<string, unknown>) => ({ type: "sync", data: { protocolVersion: PROTOCOL_VERSION, messages: [], stateChangeSeq: 0, messageSeq: 0, ...extra } });
 
   test("the sync brings the result, and a later sync without one keeps it", () => {
     const s = FakeSocket.all[0];
@@ -180,13 +181,67 @@ describe("a match that ended while this seat was not connected", () => {
   });
 });
 
+describe("a match the server aborted", () => {
+  const sync = (extra: Record<string, unknown> = {}) => ({ type: "sync", data: { protocolVersion: PROTOCOL_VERSION, messages: [], stateChangeSeq: 0, messageSeq: 0, ...extra } });
+  const aborted = { reason: "internal-error" };
+  const prompt = { promptId: 1, awaiting: "p1", label: "Pick", input: { id: "t", type: { kind: "number" } }, options: [1] };
+
+  const expectStopped = () => {
+    expect(last.aborted).toEqual({ reason: "internal-error" });
+    expect(last.stopped).toContain("stopped by a server error");
+    expect(last.connection).toBe("closed");
+    expect(last.prompt).toBeUndefined();
+    expect(last.turn).toBeUndefined();
+    expect(pending().length).toBe(0);
+    expect(seat.reconnect("page visible")).toBe(false);
+    expect(seat.ready()).toBe(false);
+    expect(seat.respond(1)).toBe(false);
+    expect(FakeSocket.all).toHaveLength(1);
+    expect(FakeSocket.all[0].sent).toHaveLength(0);
+  };
+
+  const openWithPrompt = () => {
+    const s = FakeSocket.all[0];
+    s.open();
+    s.frame(sync({ prompt, turn: { actors: ["p1"], label: "x", nodeId: "n" } }));
+    expect(last.prompt).toBeDefined();
+    return s;
+  };
+
+  test("the aborted frame stops the match; the internal-error that follows it is not read", () => {
+    const s = openWithPrompt();
+    s.frame({ type: "aborted", data: aborted });
+    s.frame({ type: "error", data: { code: "internal-error", message: "boom" } });
+    expectStopped();
+    expect(last.errors).not.toContain("internal-error: boom");
+  });
+
+  test("a sync for an aborted match, with no game state, stops it", () => {
+    const s = FakeSocket.all[0];
+    s.open();
+    s.frame(sync({ aborted }));
+    expectStopped();
+  });
+
+  test("a session-aborted error stops the match", () => {
+    openWithPrompt().frame({ type: "error", data: { code: "session-aborted", message: "stopped" } });
+    expectStopped();
+  });
+
+  test("the game report says once that the match was stopped", () => {
+    const log = createLog({ matchId: "s1", seat: "p1" });
+    for (const f of [{ type: "aborted", data: aborted }, sync({ aborted }), sync({ aborted })]) recordFrame(log, f as never);
+    expect(log.entries.filter((e) => e.data.event === "aborted")).toHaveLength(1);
+  });
+});
+
 describe("frames the client does not expect", () => {
   const open = () => {
     const s = FakeSocket.all[0];
     s.open();
     return s;
   };
-  const sync = (extra: Record<string, unknown> = {}) => ({ type: "sync", data: { protocolVersion: 1, messages: [], stateChangeSeq: 0, messageSeq: 0, ...extra } });
+  const sync = (extra: Record<string, unknown> = {}) => ({ type: "sync", data: { protocolVersion: PROTOCOL_VERSION, messages: [], stateChangeSeq: 0, messageSeq: 0, ...extra } });
 
   test("a frame type this client does not know is ignored: no error, the match goes on", () => {
     const s = open();
@@ -228,9 +283,9 @@ describe("frames the client does not expect", () => {
 
   test("a sync with another protocol version stops the match with a clear message and no reconnect", () => {
     const s = open();
-    s.frame(sync({ protocolVersion: 2 }));
-    expect(last.stopped).toContain("version 2");
-    expect(last.stopped).toContain("version 1");
+    s.frame(sync({ protocolVersion: PROTOCOL_VERSION + 1 }));
+    expect(last.stopped).toContain(`version ${PROTOCOL_VERSION + 1}`);
+    expect(last.stopped).toContain(`version ${PROTOCOL_VERSION}`);
     expect(last.connection).toBe("closed");
     expect(pending().length).toBe(0);
     expect(FakeSocket.all.length).toBe(1);

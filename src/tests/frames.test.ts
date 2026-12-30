@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { PROTOCOL_VERSION } from "@chaincraftgames/protocol";
 
 import { checkFrame, checkProtocolVersion, mismatchText } from "@/lib/play/frames";
 import { createLog, recordTransport } from "@/lib/play/log";
@@ -14,7 +15,7 @@ describe("checkFrame", () => {
     expect(checkFrame({ data: {} }).kind).toBe("malformed");
   });
   test("protocol version", () => {
-    expect(checkProtocolVersion({ protocolVersion: 1 }).kind).toBe("match");
+    expect(checkProtocolVersion({ protocolVersion: PROTOCOL_VERSION }).kind).toBe("match");
     expect(checkProtocolVersion({}).kind).toBe("absent");
     expect(checkProtocolVersion({ protocolVersion: 7 })).toEqual({ kind: "mismatch", server: 7 });
     expect(mismatchText(7)).toContain("version 7");

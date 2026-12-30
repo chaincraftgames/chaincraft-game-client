@@ -15,6 +15,7 @@ export const KNOWN_FRAMES: ReadonlySet<string> = new Set([
   "state-change",
   "message",
   "complete",
+  "aborted",
   "player-status-update",
   "turn-start",
   "turn-end",

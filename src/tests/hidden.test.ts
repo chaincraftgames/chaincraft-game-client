@@ -1,6 +1,7 @@
 // A piece this seat cannot read is never named: not on the table (with or without a layout), not in a choice label, not in Properties,
 // not in the piece popup and not in the game report. Its id can spell the card ("queen-of-spades-77"), so the id counts as a name.
 import { describe, expect, test } from "bun:test";
+import { PROTOCOL_VERSION } from "@chaincraftgames/protocol";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -109,7 +110,7 @@ describe("the game report", () => {
 
   test("a seat view's pieces it cannot read never get a name in the report", () => {
     const log = createLog({ matchId: "m", seat: "p1" });
-    recordFrame(log, frame({ type: "sync", data: { protocolVersion: 1, gameState: view, messages: [], stateChangeSeq: 1, messageSeq: 0 } }));
+    recordFrame(log, frame({ type: "sync", data: { protocolVersion: PROTOCOL_VERSION, gameState: view, messages: [], stateChangeSeq: 1, messageSeq: 0 } }));
     recordFrame(log, frame({ type: "state-change", seq: 2, data: [{ kind: "piece:moved", pieceId: FACE_DOWN, from: { inventory: { inventoryId: "pond" } }, to: { inventory: { inventoryId: "field", ownerId: "p1" } } }] }));
     const text = copyLog(log, { revisionId: "g", layout: null, serverUrl: "http://127.0.0.1:1" });
     expect(text).not.toContain("queen of spades");

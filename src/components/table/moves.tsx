@@ -396,7 +396,6 @@ export function MovesPanel({
     body = (
       <div className="flex flex-col gap-2">
         <p className="text-sm">{stopped}</p>
-        <p className="text-xs">Any saved state of this revision is kept for later recovery.</p>
         {onFreshMatch && (
           <Button variant="outline" size="sm" className="self-start" onClick={onFreshMatch}>
             Fresh match
